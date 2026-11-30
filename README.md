@@ -45,3 +45,10 @@ screen lets an operator select PLU, customer ID, price type, template, printer,
 and copies. A Database configuration tab selects the SQLite/ODBC connection,
 tests or creates the schema, and saves per-user settings. Business-data changes
 are available only through an authenticated maintenance session.
+
+## VB6 port
+
+[`vb6/`](vb6/README.md) holds a Visual Basic 6 port of WERM 0.1.0 that builds
+and runs with WFC, beside this C# application and against the same database,
+settings and Word templates. Its tests run with
+`.\tools\Run-WermVb6Tests.ps1`.
