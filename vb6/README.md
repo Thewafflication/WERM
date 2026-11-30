@@ -32,7 +32,7 @@ Optional defaults can be put in `Werm.config` beside the program (the
 ## Tests
 
 ```powershell
-.\tools\Run-WermVb6Tests.ps1 -Interpret -IncludeWord
+.\tools\Run-WermVb6Tests.ps1 -IncludeWord
 ```
 
 The runner registers the SQLite ODBC driver as a temporary per-user DSN (no
