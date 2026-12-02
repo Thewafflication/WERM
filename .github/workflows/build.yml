@@ -191,6 +191,44 @@ jobs:
             out/dependencies/sqlite-odbc/${{ matrix.architecture }}/*
             out/packages/werm-${{ matrix.architecture }}-0.1.0-ci.${{ github.run_number }}.zip
 
+  vb6-port:
+    name: x64 VB6 port with WFC 0.9.0
+    runs-on: windows-2025
+    timeout-minutes: 30
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          submodules: recursive
+
+      - name: Build pinned SQLite ODBC runtime
+        shell: pwsh
+        run: ./tools/Build-SqliteOdbc.ps1 -Architecture x64
+
+      - name: Download pinned WFC
+        shell: pwsh
+        run: |
+          $wfc = ./tools/Get-Wfc.ps1 -Architecture x64 -Version '0.9.0'
+          "WFC_EXE=$wfc" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          & $wfc --version
+
+      - name: Build the VB6 port
+        shell: pwsh
+        run: ./tools/Build-WermVb6.ps1 -Architecture x64 -Wfc $env:WFC_EXE
+
+      - name: Run the VB6 port tests (native and interpreter)
+        shell: pwsh
+        run: ./tools/Run-WermVb6Tests.ps1 -Architecture x64 -Wfc $env:WFC_EXE -Interpret
+
+      - name: Upload the VB6 port program
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: werm-vb6-x64-${{ github.sha }}
+          if-no-files-found: error
+          retention-days: 30
+          path: out/vb6/x64/*
+
   release-evidence:
     name: Aggregate traceability and candidate report
     needs: build-test-package

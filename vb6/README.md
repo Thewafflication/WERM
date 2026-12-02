@@ -10,9 +10,9 @@ application can open a database the other created.
 
 ## Requirements
 
-- WFC with the `Declare` buffer support added for this port (the first
-  release after 0.8.33). Earlier versions cannot hash the maintenance
-  password, and lack `vbChecked`/`vbUnchecked`.
+- WFC 0.9.0 or later (pinned in `tools/Get-Wfc.ps1`, which downloads and
+  checks the release). Earlier versions cannot hash the maintenance password
+  (no `Declare` buffers) and lack `vbChecked`/`vbUnchecked`.
 - A SQLite ODBC driver of the program's bitness, registered as a driver or
   reached through a DSN (`tools\Build-SqliteOdbc.ps1` builds one).
 - Microsoft Word desktop for printing labels.
@@ -20,9 +20,13 @@ application can open a database the other created.
 ## Build and run
 
 ```powershell
-wfc build vb6\Werm.vbp -o out\vb6\Werm.exe --gui
-wfc run vb6\Werm.vbp --gui
+.\tools\Build-WermVb6.ps1          # out\vb6\x64\Werm.exe, with the migration beside it
+wfc run vb6\Werm.vbp --gui          # run from the source tree
 ```
+
+Without `-Wfc`, the build and test scripts download the pinned WFC release
+into `out\tools`; pass `-Wfc <path to wfc.exe>` to use another (0.9.0 or
+later). CI builds and tests the port in the `vb6-port` job.
 
 Running from the source tree finds the migration in `..\database`; a built
 program looks for `database\migrations\0001-initial-schema.sql` beside it.
@@ -32,7 +36,7 @@ Optional defaults can be put in `Werm.config` beside the program (the
 ## Tests
 
 ```powershell
-.\tools\Run-WermVb6Tests.ps1 -IncludeWord
+.\tools\Run-WermVb6Tests.ps1 -Interpret -IncludeWord
 ```
 
 The runner registers the SQLite ODBC driver as a temporary per-user DSN (no
@@ -65,9 +69,6 @@ printing (TC-0027) stays a manual test.
 - Only x64 is built and tested. `BCryptDeriveKeyPBKDF2` takes its iteration
   count as a 64-bit value, which an x64 `Long` argument carries; an x86 build
   needs a different declaration.
-- Under `--interpret` the tests stop at TC-0013: the WFC interpreter fails a
-  member access in an `If` branch that a previous call skipped ("unknown
-  member"). Compiled (the default) is unaffected.
 - WFC draws the first of overlapping controls on top and ignores `ZOrder`, so
   the TabStrip is listed after the page frames; `Form_Load` also calls
   `ZOrder 0` on the frames for VB6 itself.

@@ -1,7 +1,11 @@
 [CmdletBinding()]
 param(
-    # The wfc compiler (WFC 0.8.34 or later: Declare buffers for bcrypt).
-    [string] $Wfc = 'wfc',
+    # A wfc.exe to use. Without it the pinned WFC release is downloaded
+    # (tools\Get-Wfc.ps1).
+    [string] $Wfc,
+
+    # The WFC version the port requires.
+    [string] $WfcVersion = '0.9.0',
 
     # The SQLite ODBC driver DLL for this architecture. The default is the one
     # tools\Build-SqliteOdbc.ps1 builds.
@@ -34,6 +38,14 @@ if (-not (Test-Path -LiteralPath $DriverPath)) {
 }
 $DriverPath = (Resolve-Path -LiteralPath $DriverPath).Path
 $project = Join-Path $repositoryRoot 'vb6\tests\WermTests.vbp'
+if (-not $Wfc) {
+    $Wfc = & (Join-Path $PSScriptRoot 'Get-Wfc.ps1') -Architecture $Architecture -Version $WfcVersion
+}
+$versionLine = (& $Wfc --version 2>&1 | Select-Object -First 1) -as [string]
+if ($versionLine -notmatch '^wfc (\d+\.\d+\.\d+)' -or [version]$Matches[1] -lt [version]$WfcVersion) {
+    throw "The VB6 port needs WFC $WfcVersion or later; '$Wfc' reports '$versionLine'."
+}
+Write-Host "Testing with $versionLine ($Wfc)"
 
 $dsn = "WERM-VB6-Test-$PID"
 $dsnKey = "HKCU:\Software\ODBC\ODBC.INI\$dsn"
