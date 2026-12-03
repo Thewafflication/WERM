@@ -263,7 +263,7 @@ jobs:
           if (-not (Select-String -LiteralPath (Join-Path $installRoot 'Werm.config') -SimpleMatch $driver)) {
             throw 'Werm.config does not name the registered driver.'
           }
-          & $env:WPM_EXE remove werm-vb6
+          & $env:WPM_EXE remove "werm-vb6-x64-$env:WERM_VERSION"
           if ($LASTEXITCODE -ne 0) { throw "wpm remove failed ($LASTEXITCODE)." }
           if (Test-Path -LiteralPath $installRoot) { throw 'wpm remove left the install folder.' }
           $drivers = Get-ItemProperty 'HKLM:\SOFTWARE\ODBC\ODBCINST.INI\ODBC Drivers'
