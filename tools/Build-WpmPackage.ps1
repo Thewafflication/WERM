@@ -14,6 +14,9 @@ param(
 
     [string]$WpmPath,
 
+    # A WPM private key to sign the package with (unsigned without it).
+    [string]$SigningKey,
+
     [string]$OutputDirectory = 'out\packages'
 )
 
@@ -160,7 +163,11 @@ Set-Content -LiteralPath (Join-Path $metadataDirectory 'install.cmd') `
 Set-Content -LiteralPath (Join-Path $metadataDirectory 'remove.cmd') `
     -Value $removeScript -Encoding ascii
 
-& $WpmPath build $staging $resolvedOutputDirectory
+$wpmArguments = @('build', $staging, $resolvedOutputDirectory)
+if (-not [string]::IsNullOrWhiteSpace($SigningKey)) {
+    $wpmArguments += @('--sign', (Resolve-Path -LiteralPath $SigningKey).Path)
+}
+& $WpmPath @wpmArguments | Out-Host
 if ($LASTEXITCODE -ne 0) {
     throw "WPM failed to build the $Architecture $Configuration package."
 }
