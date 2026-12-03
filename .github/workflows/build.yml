@@ -30,6 +30,10 @@ jobs:
         with:
           submodules: recursive
 
+      - name: Resolve package version
+        shell: pwsh
+        run: ./tools/Get-WermReleaseVersion.ps1 -EnvironmentFile $env:GITHUB_ENV
+
       - name: Locate MSBuild
         shell: pwsh
         run: |
@@ -126,47 +130,38 @@ jobs:
 
       - name: Bootstrap pinned WPM
         shell: pwsh
-        run: |
-          $archive = Join-Path $env:RUNNER_TEMP 'wpm-x64-1.0.17.zip'
-          $destination = Join-Path $env:RUNNER_TEMP 'wpm-1.0.17'
-          Invoke-WebRequest -UseBasicParsing `
-            -Uri 'https://github.com/Thewafflication/wpm/releases/download/1.0.17/wpm-x64-1.0.17.zip' `
-            -OutFile $archive
-          $actual = (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant()
-          $expected = '7ad65ab64f62a26a638356fa475c0584d44d81d7bf6a8e77c298aa4f92d9ccaa'
-          if ($actual -ne $expected) {
-            throw "WPM archive digest mismatch. Expected $expected; received $actual."
-          }
-          Expand-Archive -LiteralPath $archive -DestinationPath $destination
-          & (Join-Path $destination 'setup.cmd') (Join-Path $destination 'wpm.exe')
-          if ($LASTEXITCODE -ne 0) {
-            throw "WPM setup failed with exit code $LASTEXITCODE."
-          }
-          $wpm = Join-Path $env:ProgramFiles 'WPM\wpm.exe'
-          if (-not (Test-Path -LiteralPath $wpm -PathType Leaf)) {
-            throw 'WPM setup did not install wpm.exe.'
-          }
-          "WPM_DATA_DIR=$env:RUNNER_TEMP\wpm-data" | Out-File `
-            -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
-          "WPM_EXE=$wpm" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
-          & $wpm --version
+        run: ./tools/Install-Wpm.ps1 -EnvironmentFile $env:GITHUB_ENV
 
       - name: Build Release WPM package
         shell: pwsh
-        run: >-
-          ./tools/Build-WpmPackage.ps1
-          -Architecture '${{ matrix.architecture }}'
-          -Configuration Release
-          -Version '0.1.0-ci.${{ github.run_number }}'
-          -WpmPath $env:WPM_EXE
+        env:
+          WPM_PRIVATE_KEY: ${{ secrets.WPM_RELEASE_PRIVATE_KEY }}
+        run: |
+          # A tag build signs with the release key when the repository has
+          # one (secret WPM_RELEASE_PRIVATE_KEY); otherwise it is unsigned.
+          $key = ''
+          if ($env:WERM_RELEASE_TAG -and $env:WPM_PRIVATE_KEY) {
+            $key = Join-Path $env:RUNNER_TEMP 'werm-release.private'
+            [IO.File]::WriteAllText($key, $env:WPM_PRIVATE_KEY)
+          }
+          try {
+            ./tools/Build-WpmPackage.ps1 `
+              -Architecture '${{ matrix.architecture }}' `
+              -Configuration Release `
+              -Version $env:WERM_VERSION `
+              -WpmPath $env:WPM_EXE `
+              -SigningKey $key
+          } finally {
+            if ($key) { Remove-Item -LiteralPath $key -Force -ErrorAction SilentlyContinue }
+          }
 
       - name: Run clean WPM install, launch, and removal
         shell: pwsh
         run: >-
           ./tools/Test-WermWpmInstall.ps1
           -Architecture '${{ matrix.architecture }}'
-          -Version '0.1.0-ci.${{ github.run_number }}'
-          -PackagePath 'out/packages/werm-${{ matrix.architecture }}-0.1.0-ci.${{ github.run_number }}.zip'
+          -Version '${{ env.WERM_VERSION }}'
+          -PackagePath 'out/packages/werm-${{ matrix.architecture }}-${{ env.WERM_VERSION }}.zip'
           -WpmPath $env:WPM_EXE
 
       - name: Upload controlled evidence and package
@@ -189,7 +184,7 @@ jobs:
             out/release-evidence/version-resources/${{ matrix.architecture }}-release.json
             out/integration-results/${{ matrix.architecture }}/*
             out/dependencies/sqlite-odbc/${{ matrix.architecture }}/*
-            out/packages/werm-${{ matrix.architecture }}-0.1.0-ci.${{ github.run_number }}.zip
+            out/packages/werm-${{ matrix.architecture }}-${{ env.WERM_VERSION }}.zip
 
   vb6-port:
     name: x64 VB6 port with WFC 0.9.0
@@ -201,6 +196,10 @@ jobs:
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           submodules: recursive
+
+      - name: Resolve package version
+        shell: pwsh
+        run: ./tools/Get-WermReleaseVersion.ps1 -EnvironmentFile $env:GITHUB_ENV
 
       - name: Build pinned SQLite ODBC runtime
         shell: pwsh
@@ -221,13 +220,64 @@ jobs:
         shell: pwsh
         run: ./tools/Run-WermVb6Tests.ps1 -Architecture x64 -Wfc $env:WFC_EXE -Interpret
 
-      - name: Upload the VB6 port program
+      - name: Bootstrap pinned WPM
+        shell: pwsh
+        run: ./tools/Install-Wpm.ps1 -EnvironmentFile $env:GITHUB_ENV
+
+      - name: Build the VB6 port WPM package
+        shell: pwsh
+        env:
+          WPM_PRIVATE_KEY: ${{ secrets.WPM_RELEASE_PRIVATE_KEY }}
+        run: |
+          $key = ''
+          if ($env:WERM_RELEASE_TAG -and $env:WPM_PRIVATE_KEY) {
+            $key = Join-Path $env:RUNNER_TEMP 'werm-release.private'
+            [IO.File]::WriteAllText($key, $env:WPM_PRIVATE_KEY)
+          }
+          try {
+            ./tools/Build-WermVb6Package.ps1 -Architecture x64 `
+              -Version $env:WERM_VERSION -WpmPath $env:WPM_EXE -SigningKey $key
+          } finally {
+            if ($key) { Remove-Item -LiteralPath $key -Force -ErrorAction SilentlyContinue }
+          }
+
+      - name: Install and remove the VB6 port package
+        shell: pwsh
+        run: |
+          $package = "out/packages/werm-vb6-x64-$env:WERM_VERSION.zip"
+          $installRoot = Join-Path $env:ProgramFiles "WERM-VB6\$env:WERM_VERSION\x64"
+          $driver = "WERM $env:WERM_VERSION-vb6 SQLite3 ODBC Driver 0.99991 (x64)"
+          & $env:WPM_EXE install (Resolve-Path $package).Path --allow-unsigned
+          if ($LASTEXITCODE -ne 0) { throw "wpm install failed ($LASTEXITCODE)." }
+          foreach ($file in 'Werm.exe', 'Werm.config',
+              'database\migrations\0001-initial-schema.sql',
+              'drivers\sqlite3odbc.dll') {
+            if (-not (Test-Path -LiteralPath (Join-Path $installRoot $file))) {
+              throw "The installed VB6 port is missing $file."
+            }
+          }
+          $drivers = Get-ItemProperty 'HKLM:\SOFTWARE\ODBC\ODBCINST.INI\ODBC Drivers'
+          if (-not $drivers.PSObject.Properties[$driver]) {
+            throw "The package did not register the ODBC driver '$driver'."
+          }
+          if (-not (Select-String -LiteralPath (Join-Path $installRoot 'Werm.config') -SimpleMatch $driver)) {
+            throw 'Werm.config does not name the registered driver.'
+          }
+          & $env:WPM_EXE remove "werm-vb6-x64-$env:WERM_VERSION"
+          if ($LASTEXITCODE -ne 0) { throw "wpm remove failed ($LASTEXITCODE)." }
+          if (Test-Path -LiteralPath $installRoot) { throw 'wpm remove left the install folder.' }
+          $drivers = Get-ItemProperty 'HKLM:\SOFTWARE\ODBC\ODBCINST.INI\ODBC Drivers'
+          if ($drivers.PSObject.Properties[$driver]) { throw 'wpm remove left the ODBC driver registered.' }
+
+      - name: Upload the VB6 port program and package
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
           name: werm-vb6-x64-${{ github.sha }}
           if-no-files-found: error
           retention-days: 30
-          path: out/vb6/x64/*
+          path: |
+            out/vb6/x64/**
+            out/packages/werm-vb6-x64-${{ env.WERM_VERSION }}.zip
 
   release-evidence:
     name: Aggregate traceability and candidate report
@@ -297,3 +347,97 @@ jobs:
           path: |
             out/release-evidence/*
             docs/releases/0.1.0-manual-results.json
+
+  publish-release:
+    name: Publish the tagged release
+    # Only a v* tag publishes. A pre-release tag (v0.1.0-rc.1) becomes a
+    # GitHub pre-release; a full release tag (v0.1.0) must pass the release
+    # gate (every manual test in docs/releases/<version>-manual-results.json
+    # Passed), or nothing is published.
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [build-test-package, vb6-port, release-evidence]
+    runs-on: windows-2025
+    timeout-minutes: 15
+    permissions:
+      contents: write
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+
+      - name: Resolve the release version
+        shell: pwsh
+        run: ./tools/Get-WermReleaseVersion.ps1 -EnvironmentFile $env:GITHUB_ENV
+
+      - name: Check the release gate
+        shell: pwsh
+        run: ./tools/Test-WermReleaseGate.ps1 -Version $env:WERM_VERSION
+
+      - name: Download packages and evidence
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: werm-*-${{ github.sha }}
+          path: downloaded
+
+      - name: Arrange the release files
+        shell: pwsh
+        run: |
+          $release = 'out/release'
+          New-Item -ItemType Directory -Force $release | Out-Null
+          foreach ($name in "werm-x86-$env:WERM_VERSION.zip",
+              "werm-x64-$env:WERM_VERSION.zip",
+              "werm-vb6-x64-$env:WERM_VERSION.zip") {
+            $package = Get-ChildItem downloaded -Recurse -Filter $name -File |
+              Select-Object -First 1
+            if (-not $package) { throw "The release package $name is missing." }
+            Copy-Item -LiteralPath $package.FullName -Destination $release
+          }
+          ./tools/New-WpmReleaseIndex.ps1 -Directory $release -Tag $env:WERM_RELEASE_TAG
+          $report = Get-ChildItem downloaded -Recurse -Filter 'werm-*-test-report.md' -File |
+            Select-Object -First 1
+          if (-not $report) { throw 'The candidate test report is missing.' }
+          Copy-Item -LiteralPath $report.FullName -Destination "$release/werm-$env:WERM_VERSION-test-report.md"
+          Get-ChildItem $release | Format-Table Name, Length
+
+      - name: Write the release notes
+        shell: pwsh
+        env:
+          SIGNED: ${{ secrets.WPM_RELEASE_PRIVATE_KEY != '' }}
+        run: |
+          $base = "https://github.com/$env:GITHUB_REPOSITORY/releases/download/$env:WERM_RELEASE_TAG"
+          $kind = if ($env:WERM_PRERELEASE -eq 'true') { 'pre-release (not an approved product release)' } else { 'release' }
+          $notes = @(
+            "WERM $env:WERM_VERSION $kind, built and tested by GitHub Actions from $env:GITHUB_SHA.",
+            '',
+            '**Packages (WPM)**',
+            "- ``werm-x86-$env:WERM_VERSION.zip``, ``werm-x64-$env:WERM_VERSION.zip``: the C# application (.NET Framework 4.8)",
+            "- ``werm-vb6-x64-$env:WERM_VERSION.zip``: the VB6 port, built with WFC 0.9.0",
+            '',
+            'Each package carries the SQLite ODBC driver and registers it on install. Install with',
+            '',
+            '```powershell',
+            "wpm repo add $base",
+            'wpm update',
+            "wpm install werm        # or werm-vb6$(if ($env:SIGNED -ne 'true') { '; add --allow-unsigned' })",
+            '```',
+            '',
+            $(if ($env:SIGNED -eq 'true') { 'The packages are signed with the WERM release key.' }
+              else { 'The packages are **not signed** (the repository has no WPM_RELEASE_PRIVATE_KEY secret).' }),
+            '',
+            '`index.json` is the WPM repository index of this release and `SHA256SUMS` lists every file.',
+            "The candidate test report is ``werm-$env:WERM_VERSION-test-report.md``."
+          )
+          $notes -join "`n" | Set-Content -LiteralPath out/release-notes.md -Encoding utf8
+
+      - name: Publish the GitHub release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $arguments = @('release', 'create', $env:WERM_RELEASE_TAG,
+            '--verify-tag', '--title', "WERM $env:WERM_VERSION",
+            '--notes-file', 'out/release-notes.md')
+          if ($env:WERM_PRERELEASE -eq 'true') { $arguments += '--prerelease' }
+          $arguments += @(Get-ChildItem out/release -File).FullName
+          gh @arguments
+          if ($LASTEXITCODE -ne 0) { throw "gh release create failed ($LASTEXITCODE)." }
