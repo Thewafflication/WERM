@@ -45,7 +45,7 @@ None.
 
 ## Implementation Record
 
-The WPF Maintenance tab loads and saves product facts only after a password-
+The Maintenance tab loads and saves product facts only after a password-
 gated session is established. Saves pass through the authorized application
 service and atomic ODBC product/audit transaction. A physical GUI/database
 workflow test remains pending.

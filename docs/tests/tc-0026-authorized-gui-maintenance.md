@@ -10,7 +10,7 @@
 **Priority:** Required release gate
 
 **Design references:** ADR-0010, ADR-0011, ADR-0013, database design, and the
-WPF Database configuration and Maintenance tabs
+Database configuration and Maintenance tabs
 
 **Technique:** State-transition, use-case, and authorization decision-table
 testing

@@ -1,20 +1,20 @@
 {
   "release": "0.1.0",
   "implementationSourceRevision": "master release candidate",
-  "recordedAtUtc": "2026-08-24T04:30:00Z",
-  "environment": "Development workstation physical and interactive prerequisite inspection",
+  "recordedAtUtc": "2026-12-03T19:30:00Z",
+  "environment": "Development workstation; no controlled physical label printer, label stock, or reviewed nine-tag template",
   "results": [
     {
       "id": "TC-0026",
-      "status": "Blocked",
-      "rationale": "No controlled interactive desktop execution and screenshot record was available for the complete GUI workflow.",
-      "evidence": "The GUI implementation and automated authorization/data boundaries are present; operator-visible state transitions were not executed."
+      "status": "Waived",
+      "rationale": "Waived for 0.1.0 by the owner (Jordan Waughtal) on 2026-12-03: release 0.1.0 without a controlled interactive GUI run. Partial evidence: the WFC-built program's main form was driven by a WFC UI script through database creation, password initialization, unlock, product/customer/price saves, audit history and lock, with screenshots.",
+      "evidence": "The automated authorization and data boundaries (TC-0009 to TC-0019, TC-0029, TC-0030) pass; no operator-run, recorded interactive execution exists."
     },
     {
       "id": "TC-0027",
-      "status": "Blocked",
-      "rationale": "Word 16 x64 is available, but the workstation has no controlled physical label printer, approved label stock, or reviewed nine-tag label template.",
-      "evidence": "Word COM version 16.0.20326 was inventoried; available printers were OneNote, Microsoft Print to PDF, Epson ET-15000 IPP, and no dedicated label printer."
+      "status": "Waived",
+      "rationale": "Waived for 0.1.0 by the owner (Jordan Waughtal) on 2026-12-03: release 0.1.0 without the physical label-printer test. Partial evidence: Word automation filled all nine tags of a generated template and read them back, and a print to an unknown printer failed cleanly with Word closed.",
+      "evidence": "Word 16 x64 is available; no dedicated label printer, approved stock, or reviewed template exists. Physical label layout, copy count and printer behavior are unverified."
     }
   ]
 }

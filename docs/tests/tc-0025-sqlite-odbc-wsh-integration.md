@@ -20,7 +20,7 @@ for missing, current, unrecognized, newer, and failed-migration databases
 
 ## Purpose
 
-Verify real x86 and x64 SQLite ODBC connections and the operator-facing
+Verify real x64 SQLite ODBC connections and the operator-facing
 Waughtal Shell installer against disposable database states. WERM owns pinned,
 digest-verified source/build inputs for SQLite ODBC 0.99991 and pinned Waughtal
 Shell 1.4.0 release assets, so the ephemeral GitHub runner is controlled.
@@ -30,7 +30,7 @@ Shell 1.4.0 release assets, so the ephemeral GitHub runner is controlled.
 - The ephemeral Windows runner records its OS and target architecture.
 - Waughtal Shell 1.4.0 and the source-built SQLite ODBC 0.99991 driver have
   exact versions, revisions, and SHA-256 digests recorded.
-- Driver/DSN bitness matches each x86 or x64 WERM test configuration.
+- Driver/DSN bitness matches the x64 WERM test configuration.
 - The operator has a disposable directory and does not select production data.
 
 ## Inputs and initial state
@@ -52,7 +52,6 @@ migration. Record the exact WSH command line without credentials.
    recognized without replacement or data loss.
 5. Repeat the installer against the unrecognized, newer, and deliberately
    failing-migration disposable inputs; retain each distinct result.
-6. Repeat applicable creation and current-database cases for x86 and x64.
 
 ## Expected results and pass criteria
 

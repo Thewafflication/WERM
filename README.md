@@ -1,54 +1,40 @@
 # Waughtal Enterprise Resource Management
 
-WERM 0.1.0 is a Windows label-printing application. It maintains product,
-customer, and customer-specific price data in SQLite through ODBC, populates a
-Microsoft Word label template, and prints through Word to a label printer.
+WERM is a Windows label-printing application. It maintains product, customer,
+and customer-specific price data in SQLite through ODBC, populates a Microsoft
+Word label template, and prints through Word to a label printer.
 
-The first milestone deliberately excludes barcode and PDF behavior.
+WERM is a Visual Basic 6 program, built into a native x64 executable with
+[WFC](https://github.com/Thewafflication/wfc)
+([ADR-0014](docs/adr-0014-build-werm-as-a-vb6-program-with-wfc.md)). Version
+0.1.0 deliberately excludes barcode and PDF behavior.
 
-Engineering candidates currently build and package successfully, but 0.1.0 is
-not approved for release. The [readiness record](docs/releases/0.1.0-readiness.md)
-identifies the blocked interactive GUI, physical Word/label-printer, and
-process-review gates. Real x86/x64 ODBC/WSH and clean WPM install/remove paths
-are controlled in CI.
+## Install
+
+Releases are on the
+[releases page](https://github.com/Thewafflication/WERM/releases). Each one is
+a WPM package with its SQLite ODBC driver; the release notes give the install
+commands. WERM needs 64-bit Windows and 64-bit Microsoft Word.
+
+Set up a workstation with
+[`docs/workstation-configuration.md`](docs/workstation-configuration.md) and
+author label templates against
+[`docs/word-template-contract.md`](docs/word-template-contract.md).
 
 ## Build and test
 
-The solution targets .NET Framework 4.8 and supports x86 and x64 builds:
-
 ```powershell
-.\tools\Build-Werm.ps1 -Architecture x64 -Configuration Debug
-.\tools\Run-WermTests.ps1 -Architecture x64 -Configuration Debug -NoBuild
+.\tools\Build-SqliteOdbc.ps1 -Architecture x64   # the SQLite ODBC driver, from pinned source
+.\tools\Build-Werm.ps1                           # out\bin\x64\Werm.exe
+.\tools\Run-WermTests.ps1 -Interpret             # the controlled tests
+.\tools\Test-WermGui.ps1                         # drives the real window
+.\tools\Build-WpmPackage.ps1 -Version 0.1.0-dev  # out\packages
 ```
 
-Build a WPM package after a Release build:
+The scripts download the pinned WFC release into `out\tools`; pass `-Wfc` to
+use another `wfc.exe`. The sources are in `src/`, the tests in `tests/`; see
+the [implementation notes](docs/vb6-port.md).
 
-```powershell
-.\tools\Build-Werm.ps1 -Architecture x64 -Configuration Release
-.\tools\Build-WpmPackage.ps1 -Architecture x64 -Configuration Release `
-    -Version 0.1.0-dev
-```
-
-Packaging builds the pinned x86 or x64 SQLite ODBC runtime from digest-verified
-source, records its provenance, and includes versioned install/remove
-registration scripts. Waughtal Shell 1.4.0 is the controlled database-installer
-orchestration baseline.
-
-Project decisions, requirements, installation instructions, and the milestone
-plan are indexed in [`docs/README.md`](docs/README.md).
-
-For an operational workstation, follow
-[`docs/workstation-configuration.md`](docs/workstation-configuration.md) and
-author templates against
-[`docs/word-template-contract.md`](docs/word-template-contract.md). The WPF
-screen lets an operator select PLU, customer ID, price type, template, printer,
-and copies. A Database configuration tab selects the SQLite/ODBC connection,
-tests or creates the schema, and saves per-user settings. Business-data changes
-are available only through an authenticated maintenance session.
-
-## VB6 port
-
-[`vb6/`](vb6/README.md) holds a Visual Basic 6 port of WERM 0.1.0 that builds
-and runs with WFC, beside this C# application and against the same database,
-settings and Word templates. Its tests run with
-`.\tools\Run-WermVb6Tests.ps1`.
+Project decisions, requirements, installation instructions, the milestone plan
+and the [release records](docs/releases/README.md) are indexed in
+[`docs/README.md`](docs/README.md).

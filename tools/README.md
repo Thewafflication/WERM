@@ -14,16 +14,25 @@
   ODBC and Waughtal Shell integration states on a disposable runner.
 - [Test-WermWpmInstall.ps1](Test-WermWpmInstall.ps1) proves WPM install,
   startup, external-state preservation, and removal on a disposable runner.
-- [Build-Werm.ps1](Build-Werm.ps1) builds the explicit x86 or x64 Debug/Release
-  solution target.
-- [Run-WermTests.ps1](Run-WermTests.ps1) executes the controlled runner and
-  writes source- and architecture-identified XML.
-- [Build-WpmPackage.ps1](Build-WpmPackage.ps1) builds and structurally validates
-  an architecture-specific WPM package.
+- [Get-Wfc.ps1](Get-Wfc.ps1) downloads the pinned WFC release and checks its
+  digest.
+- [Build-Werm.ps1](Build-Werm.ps1) builds `src/Werm.vbp` with WFC for x64.
+- [Run-WermTests.ps1](Run-WermTests.ps1) runs the controlled tests and writes
+  source- and architecture-identified XML.
+- [Test-WermGui.ps1](Test-WermGui.ps1) drives the real window with a script and
+  keeps screenshots.
+- [Install-Wpm.ps1](Install-Wpm.ps1) installs the pinned WPM on a CI runner.
+- [Build-WpmPackage.ps1](Build-WpmPackage.ps1) checks the program's identity and
+  builds and structurally validates the WPM package.
+- [Get-WermReleaseVersion.ps1](Get-WermReleaseVersion.ps1),
+  [Test-WermReleaseGate.ps1](Test-WermReleaseGate.ps1),
+  [New-WermReleaseNotes.ps1](New-WermReleaseNotes.ps1) and
+  [New-WpmReleaseIndex.ps1](New-WpmReleaseIndex.ps1) decide the version, check
+  the release gate, and write the notes and WPM index of a release.
 - [Test-WermTraceability.ps1](Test-WermTraceability.ps1) rejects missing,
   duplicate, or inconsistent requirement, test, and result relationships.
-- [New-WermTestReport.ps1](New-WermTestReport.ps1) combines both architecture
-  XML and integration results, package digests, and manual statuses into
+- [New-WermTestReport.ps1](New-WermTestReport.ps1) combines the compiled and
+  interpreted XML, integration results, package digest, and manual statuses into
   Markdown and JSON.
 
 See the [database installation instructions](../docs/database-installation.md)

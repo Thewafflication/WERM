@@ -9,7 +9,7 @@
 
 **Priority:** Required release gate
 
-**Implementation:** `tests/Werm.Tests/Program.cs`
+**Implementation:** `tests/modTests.bas`
 
 **Execution contract:** [Automated controlled-test execution contract](automated-test-execution-contract.md)
 

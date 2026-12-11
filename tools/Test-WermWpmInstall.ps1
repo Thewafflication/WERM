@@ -73,10 +73,7 @@ try {
 
     $requiredFiles = @(
         'Werm.exe',
-        'Werm.exe.config',
-        'Werm.Core.dll',
-        'Werm.Data.dll',
-        'Werm.Printing.dll',
+        'Werm.config',
         'database\migrations\0001-initial-schema.sql',
         'drivers\sqlite3odbc.dll',
         'drivers\dependency-manifest.json',
@@ -163,7 +160,7 @@ try {
         sourceRevision = $SourceRevision
         architecture = $Architecture
         references = @(
-            'ADR-0008',
+            'ADR-0014',
             'ADR-0009',
             'REQ-0001',
             'REQ-0006',

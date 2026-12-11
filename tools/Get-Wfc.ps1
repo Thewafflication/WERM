@@ -3,8 +3,8 @@ param(
     [ValidateSet('x64')]
     [string] $Architecture = 'x64',
 
-    # The WFC release the VB6 port is built and tested with.
-    [string] $Version = '0.9.0',
+    # The WFC release WERM is built and tested with.
+    [string] $Version = '0.9.9',
 
     # Where the release is unpacked (default out\tools\wfc-<version>).
     [string] $Destination
@@ -20,8 +20,8 @@ $ErrorActionPreference = 'Stop'
 # SHA-256 of wfc-<arch>-<version>.zip as published in the release's
 # SHA256SUMS. Add a version here before building with it.
 $pinned = @{
-    '0.9.0' = @{
-        x64 = '5736cc0771829777552259c480f7664fae050fa1fdcad649d90bc7092a42785c'
+    '0.9.9' = @{
+        x64 = '2b1c7049c02c39ed7a0ca84d20cbd14075bd15972db692c17a03df926d41c643'
     }
 }
 

@@ -1,66 +1,45 @@
 [CmdletBinding()]
 param(
-    [ValidateSet('x86', 'x64')]
-    [string]$Architecture = 'x64',
+    [ValidateSet('x64')]
+    [string] $Architecture = 'x64',
 
-    [ValidateSet('Debug', 'Release')]
-    [string]$Configuration = 'Debug',
+    # A wfc.exe to use. Without it the pinned release is downloaded
+    # (tools\Get-Wfc.ps1).
+    [string] $Wfc,
 
-    [string]$MSBuildPath,
-
-    [ValidatePattern('^[0-9]+\.[0-9]+\.[0-9]+$')]
-    [string]$Version = '0.1.0',
-
-    [switch]$Clean
+    # The oldest WFC version WERM builds with.
+    [string] $WfcVersion = '0.9.0'
 )
 
+# Builds WERM (src\Werm.vbp) with WFC into out\bin\<arch>\Werm.exe, with the
+# migration and Werm.config beside it, and returns the program path.
+
+Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
+
 $repositoryRoot = Split-Path -Parent $PSScriptRoot
-
-if ([string]::IsNullOrWhiteSpace($MSBuildPath)) {
-    $command = Get-Command msbuild.exe -ErrorAction SilentlyContinue |
-        Select-Object -First 1 -ExpandProperty Source
-    if ($command) {
-        $MSBuildPath = $command
-    } else {
-        $vswhere = Join-Path ${env:ProgramFiles(x86)} `
-            'Microsoft Visual Studio\Installer\vswhere.exe'
-        if (Test-Path -LiteralPath $vswhere -PathType Leaf) {
-            $MSBuildPath = & $vswhere -latest -products * `
-                -requires Microsoft.Component.MSBuild `
-                -find 'MSBuild\**\Bin\MSBuild.exe' |
-                Select-Object -First 1
-        }
-    }
+if (-not $Wfc) {
+    $Wfc = & (Join-Path $PSScriptRoot 'Get-Wfc.ps1') -Architecture $Architecture
 }
 
-if ([string]::IsNullOrWhiteSpace($MSBuildPath) -or
-    -not (Test-Path -LiteralPath $MSBuildPath -PathType Leaf)) {
-    throw 'MSBuild was not found. Install Visual Studio with .NET desktop build tools.'
+$versionLine = (& $Wfc --version 2>&1 | Select-Object -First 1) -as [string]
+if ($versionLine -notmatch '^wfc (\d+\.\d+\.\d+)') {
+    throw "Could not read the version of '$Wfc' ($versionLine)."
 }
+if ([version]$Matches[1] -lt [version]$WfcVersion) {
+    throw "WERM needs WFC $WfcVersion or later; '$Wfc' is $($Matches[1])."
+}
+Write-Host "Building with $versionLine ($Wfc)"
 
-$solution = Join-Path $repositoryRoot 'Werm.sln'
-$versionResourceBuilder = Join-Path $PSScriptRoot 'New-WermVersionResources.ps1'
-& $versionResourceBuilder -Configuration $Configuration -Version $Version
+$output = Join-Path $repositoryRoot "out\bin\$Architecture"
+$migrations = Join-Path $output 'database\migrations'
+New-Item -ItemType Directory -Force -Path $migrations | Out-Null
+$program = Join-Path $output 'Werm.exe'
+& $Wfc build (Join-Path $repositoryRoot 'src\Werm.vbp') -o $program --gui --native
 if ($LASTEXITCODE -ne 0) {
-    throw "WERM $Configuration version-resource generation failed."
+    throw "wfc build failed with exit code $LASTEXITCODE."
 }
-$target = if ($Clean) { 'Rebuild' } else { 'Build' }
-$arguments = @(
-    $solution,
-    '/m',
-    "/t:$target",
-    "/p:Configuration=$Configuration",
-    "/p:Platform=$Architecture",
-    '/p:ContinuousIntegrationBuild=true',
-    '/verbosity:minimal',
-    '/nologo'
-)
-
-& $MSBuildPath @arguments
-if ($LASTEXITCODE -ne 0) {
-    throw "WERM $Architecture $Configuration build failed with exit code $LASTEXITCODE."
-}
-
-Get-Item -LiteralPath (Join-Path $repositoryRoot `
-    "out\bin\Werm.App\$Architecture\$Configuration\Werm.exe")
+Copy-Item -LiteralPath (Join-Path $repositoryRoot 'database\migrations\0001-initial-schema.sql') `
+    -Destination $migrations -Force
+Copy-Item -LiteralPath (Join-Path $repositoryRoot 'src\Werm.config') -Destination $output -Force
+return $program

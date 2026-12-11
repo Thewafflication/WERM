@@ -1,9 +1,10 @@
 # Workstation Configuration
 
-WERM 0.1.0 requires Windows with .NET Framework 4.8, Microsoft Word desktop,
-and an installed Windows label-printer driver. The WPM package installs its
-pinned SQLite ODBC 0.99991 runtime. Install the x86 or x64 package whose
-architecture matches Word. Mixed-bitness components cannot communicate.
+WERM 0.1.0 requires 64-bit Windows, 64-bit Microsoft Word desktop, and an
+installed Windows label-printer driver. WERM is a native x64 program built
+with WFC; it needs no other runtime. The WPM package installs its pinned
+SQLite ODBC 0.99991 runtime (x64). Mixed-bitness components cannot
+communicate, so Word and the ODBC driver must be 64-bit.
 
 Before starting WERM:
 

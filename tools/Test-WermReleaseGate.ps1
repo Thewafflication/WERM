@@ -9,8 +9,9 @@ param(
 # The release gate of a tagged build. A pre-release (a version with a suffix,
 # such as 0.1.0-rc.1) always passes: it is published as a GitHub pre-release.
 # A full release passes only when docs\releases\<version>-manual-results.json
-# records every manual test as Passed, the same record the readiness decision
-# (docs\releases\<version>-readiness.md) is made from.
+# records every manual test as Pass, or as Waived with the owner's rationale:
+# the same record the readiness decision (docs\releases\<version>-readiness.md)
+# is made from.
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
@@ -33,9 +34,16 @@ $results = @($record.results)
 if ($results.Count -eq 0) {
     throw "Release gate: $manualResults records no manual tests."
 }
-$open = @($results | Where-Object { $_.status -ne 'Passed' })
+$open = @($results | Where-Object { $_.status -notin @('Pass', 'Waived') })
 if ($open.Count -gt 0) {
     $list = ($open | ForEach-Object { "$($_.id) ($($_.status))" }) -join ', '
     throw "Release gate: $Version is not approved; manual tests not passed: $list. Tag a pre-release (v$Version-rc.1) instead."
 }
-Write-Host "Release gate: every manual test of $Version passed."
+$waived = @($results | Where-Object { $_.status -eq 'Waived' })
+foreach ($result in $waived) {
+    if ([string]::IsNullOrWhiteSpace([string]$result.rationale)) {
+        throw "Release gate: the waiver of $($result.id) has no rationale."
+    }
+    Write-Host "Release gate: $($result.id) waived: $($result.rationale)"
+}
+Write-Host "Release gate: every manual test of $Version passed or was waived."

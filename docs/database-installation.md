@@ -22,9 +22,9 @@ built driver digest are retained in the package.
 
 ## Waughtal Shell Baseline
 
-WERM 0.1.0 baselines Waughtal Shell 1.4.0 in matching x86 and x64 release
-archives. CI verifies the release-asset digest, executes the `.wsh` entry point,
-and retains real ODBC results for both architectures.
+WERM 0.1.0 baselines the Waughtal Shell 1.4.0 x64 release archive. CI verifies
+the release-asset digest, executes the `.wsh` entry point, and retains the real
+ODBC results.
 
 WSH 1.4.0 does not yet populate its documented logical `$0` source name and
 does not implement top-level `exit`. The WERM launcher therefore resolves its

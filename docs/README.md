@@ -14,19 +14,20 @@ Version 0.1.0 does not store, generate, populate, or print barcodes.
 
 ## Architecture Decisions
 
-- [ADR-0001: Target .NET Framework 4.8](adr-0001-target-dotnet-framework-4-8.md)
+- [ADR-0001: Target .NET Framework 4.8](adr-0001-target-dotnet-framework-4-8.md) (superseded by ADR-0014)
 - [ADR-0002: Use SQLite as the label data source](adr-0002-use-sqlite-data-source.md)
 - [ADR-0003: Use Microsoft Word for label generation and printing](adr-0003-use-word-for-label-printing.md)
 - [ADR-0004: Separate product facts from customer prices](adr-0004-separate-customer-product-prices.md)
 - [ADR-0005: Retain append-only product audit history](adr-0005-append-only-product-audit-history.md)
 - [ADR-0006: Access SQLite through ODBC](adr-0006-access-sqlite-through-odbc.md)
 - [ADR-0007: Use Waughtal Shell for database installation](adr-0007-use-waughtal-shell-database-installer.md)
-- [ADR-0008: Use WPF with x86 and x64 packages](adr-0008-use-wpf-and-x86-x64-packages.md)
+- [ADR-0008: Use WPF with x86 and x64 packages](adr-0008-use-wpf-and-x86-x64-packages.md) (superseded by ADR-0014)
 - [ADR-0009: Use WPM and GitHub Actions for delivery](adr-0009-use-wpm-and-github-actions.md)
 - [ADR-0010: Hash the maintenance password and gate write sessions](adr-0010-hash-maintenance-password.md)
 - [ADR-0011: Use ODBC repositories with atomic audit transactions](adr-0011-use-odbc-repository-transactions.md)
 - [ADR-0012: Use tagged Word content controls and late-bound automation](adr-0012-use-tagged-word-content-controls.md)
 - [ADR-0013: Use per-user database configuration](adr-0013-use-per-user-database-configuration.md)
+- [ADR-0014: Build WERM as a VB6 program with WFC](adr-0014-build-werm-as-a-vb6-program-with-wfc.md)
 
 ## Design
 
@@ -34,6 +35,7 @@ Version 0.1.0 does not store, generate, populate, or print barcodes.
 - [Database installation](database-installation.md)
 - [Word template contract](word-template-contract.md)
 - [Workstation configuration](workstation-configuration.md)
+- [Implementation notes: the VB6 program and WFC](vb6-port.md)
 
 ## Requirements
 

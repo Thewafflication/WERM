@@ -8,7 +8,7 @@
 
 **Priority:** Required release gate
 
-**Design references:** ADR-0008, ADR-0009, package build script, workstation
+**Design references:** ADR-0014, ADR-0009, package build script, workstation
 configuration, and database installation instructions
 
 **Technique:** Installation use-case, state-transition, and rollback testing
@@ -27,22 +27,21 @@ machine-wide Program Files, registry, launch, and removal effects.
 
 - A disposable clean Windows runner has pinned WPM 1.0.17 and no prior WERM
   installation or `WERM_HOME` value.
-- The candidate x86 and x64 package filenames, source revision, and SHA-256
+- The candidate x64 package filename, source revision, and SHA-256
   digests match the readiness record.
 - Administrator approval and a VM snapshot make changes recoverable.
 
 ## Inputs and initial state
 
-Use each architecture-specific RC package. Record Windows, WPM, .NET Framework,
-Word, and available ODBC identities. Start from a snapshot before each
-architecture or restore an equivalent clean state.
+Use the x64 RC package. Record Windows, WPM, WFC, Word, and available ODBC
+identities. Start from a snapshot or an equivalent clean state.
 
 ## Procedure
 
 1. Verify the package digest and inspect WPM metadata/source revision.
 2. Install the candidate using WPM and record command, output, timestamps, exit
    status, installed files, and `WERM_HOME`.
-3. Confirm `Werm.exe`, configuration, Core/Data/Printing DLLs, migration, WSH
+3. Confirm `Werm.exe`, `Werm.config`, migration, ODBC driver, WSH
    installer, PowerShell worker, README, and operating instructions are present.
 4. Launch WERM hidden for three seconds and confirm it remains alive without an
    unhandled startup exception. Database behavior is proven independently by
@@ -51,7 +50,6 @@ architecture or restore an equivalent clean state.
 5. Remove WERM using WPM and confirm the versioned directory and matching
    `WERM_HOME` value are removed without deleting the external database or
    template.
-6. Repeat for x86 and x64 from a controlled clean state.
 
 ## Expected results and pass criteria
 

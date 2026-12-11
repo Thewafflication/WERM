@@ -7,7 +7,7 @@ print a barcode.
 
 Before launching WERM, read:
 
-- `docs/workstation-configuration.md` for .NET,
+- `docs/workstation-configuration.md` for Windows,
   Word, SQLite ODBC, printer, bitness, and environment settings;
 - `docs/database-installation.md` for the Waughtal Shell
   entry point and recovery behavior; and

@@ -1,6 +1,6 @@
 # ADR-0008: Use WPF with x86 and x64 Packages
 
-**Status:** Accepted
+**Status:** Superseded by [ADR-0014](adr-0014-build-werm-as-a-vb6-program-with-wfc.md)
 
 **Date:** 2026-08-22
 
