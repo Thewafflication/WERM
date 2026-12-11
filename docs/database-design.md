@@ -231,7 +231,7 @@ The M1.2 compatibility spike must establish:
 - diagnostic information available for connection and SQL failures.
 
 No password or secret will be embedded in a committed connection string.
-The implemented `Werm.Data` assembly creates driver- or DSN-based ODBC
+The data store (`src/CDatabase.cls`, `src/CDataStore.cls`) creates driver- or DSN-based ODBC
 connections, applies the per-connection pragmas, and uses positional
 parameters. Product and price state plus audit records share one transaction;
 the approved-driver round-trip evidence remains pending.

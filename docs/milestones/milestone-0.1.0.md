@@ -16,6 +16,11 @@ the M1.2 design spikes
 **Approval:** Product owner authorized implementation on 2026-08-22; release
 approval remains pending
 
+**Change of implementation, 2026-12-03:** WERM 0.1.0 ships as a VB6 program
+built with WFC for x64 ([ADR-0014](../adr-0014-build-werm-as-a-vb6-program-with-wfc.md)).
+Where this plan names .NET Framework, WPF, the C# solution, or x86, ADR-0014
+applies instead.
+
 ## Objective and Scope
 
 Deliver a Windows desktop application that maintains label data in SQLite,

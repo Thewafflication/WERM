@@ -43,6 +43,6 @@ None.
 
 ## Implementation Record
 
-The packaged workstation instructions identify Microsoft Word desktop, .NET
-Framework 4.8, a matching-bitness SQLite ODBC driver, and the Windows label
-printer driver as prerequisites.
+The packaged workstation instructions identify 64-bit Microsoft Word
+desktop, the matching-bitness SQLite ODBC driver the package installs, and the
+Windows label printer driver as prerequisites.

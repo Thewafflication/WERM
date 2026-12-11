@@ -10,7 +10,7 @@ verification method, and architectural relationships.
 
 | Identifier | Title | Status |
 | --- | --- | --- |
-| [REQ-0001](req-0001-dotnet-framework-target.md) | .NET Framework target | Accepted |
+| [REQ-0001](req-0001-wfc-vb6-program.md) | WFC VB6 program | Accepted |
 | [REQ-0002](req-0002-sqlite-data-source.md) | SQLite data source | Accepted |
 | [REQ-0003](req-0003-label-record-retrieval.md) | Label record retrieval | Accepted |
 | [REQ-0004](req-0004-word-field-population.md) | Word field population | Accepted |

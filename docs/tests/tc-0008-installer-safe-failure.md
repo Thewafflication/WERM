@@ -8,7 +8,7 @@
 
 **Priority:** Required release gate
 
-**Implementation:** `tests/Werm.Tests/Program.cs`
+**Implementation:** `tests/modTests.bas`
 
 **Execution contract:** [Automated controlled-test execution contract](automated-test-execution-contract.md)
 
@@ -21,13 +21,12 @@ and leaves no new database file when the selected ODBC driver cannot be opened.
 
 ## Preconditions
 
-- the Debug controlled-test executable is running as the selected x86 or x64
-  target; and
+- the controlled tests are running as the selected x64 target; and
 - `WERM-CONTROLLED-MISSING-DRIVER` is not a registered ODBC driver.
 
 ## Procedure
 
-1. Create a unique test directory under `out/test-work/`.
+1. Create a unique test directory in the temporary folder.
 2. Invoke `tools/Install-WermDatabase.ps1` through the architecture-matched
    Windows PowerShell host with a new database path and the missing driver.
 3. Capture its output and exit status.

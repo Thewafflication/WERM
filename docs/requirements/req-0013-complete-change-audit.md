@@ -44,5 +44,5 @@ None.
 ## Implementation Record
 
 The ODBC data store writes `ProductAuditEvent` and `ProductAuditChange` in the
-same ADO.NET transaction as each product or customer-price modification. An
+same ADO transaction as each product or customer-price modification. An
 injected audit failure rolls the shared transaction back.

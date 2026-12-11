@@ -8,7 +8,7 @@
 
 **Priority:** Required release gate
 
-**Implementation:** `tests/Werm.Tests/Program.cs`
+**Implementation:** `tests/modTests.bas`
 
 **Execution contract:** [Automated controlled-test execution contract](automated-test-execution-contract.md)
 
@@ -16,15 +16,15 @@
 
 ## Objective
 
-Verify that the application shell consumes a single core identity for the WERM
-name and milestone version.
+Verify that the program's module constants and its project (`src/Werm.vbp`)
+carry one WERM identity: the name and the milestone version.
 
 ## Procedure
 
-Run the controlled test executable through `tools/Run-WermTests.ps1` for each
-supported architecture.
+Run the controlled tests through `tools/Run-WermTests.ps1`.
 
 ## Expected Result
 
-The short name is `WERM`, the milestone identity is `0.1.0`, and the test
-records `PASS`.
+The short name is `WERM`, the product name is Waughtal Enterprise Resource
+Management, the milestone identity and the project version are `0.1.0`, and
+the test records `PASS`.

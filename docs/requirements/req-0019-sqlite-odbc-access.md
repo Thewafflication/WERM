@@ -38,7 +38,7 @@ required database behaviors pass through the supported driver configuration.
 - **Derived from:** Stakeholder decision
 - **Depends on:** [REQ-0002](req-0002-sqlite-data-source.md)
 - **Depends on:** [ADR-0006](../adr-0006-access-sqlite-through-odbc.md)
-- **Conflicts with:** Runtime use of a SQLite-specific ADO.NET provider
+- **Conflicts with:** Runtime use of a SQLite-specific database provider
 
 ## Tailoring
 
@@ -46,7 +46,7 @@ None.
 
 ## Implementation Record
 
-`Werm.Data` uses `System.Data.Odbc.OdbcConnection` for production connections,
+`src/CDatabase.cls` uses ADO (`ADODB.Connection`) over the ODBC driver,
 supports registered-driver and DSN connection strings, enables foreign keys
 and the busy timeout on every connection, and maps all SQL values through
 ordered positional parameters. The exact driver and supported configuration

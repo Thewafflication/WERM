@@ -31,7 +31,7 @@ otherwise unnecessary setup boundary while retaining the controlled schema.
 **References:** `TC-0026`, `TC-0029`, `TC-0030`
 
 Verify that non-secret settings round-trip through the per-user file, schema
-creation uses the controlled migration transaction, and the physical WPF
+creation uses the controlled migration transaction, and the physical
 screen can enumerate the selected architecture's registrations, test, create,
 save, reload, and reject an unsafe existing database.
 

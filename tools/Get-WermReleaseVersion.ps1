@@ -14,19 +14,22 @@ param(
 # Decides the version a build packages and, for a tag, checks the tag.
 #
 # - A tag v<major>.<minor>.<patch>[-<prerelease>] releases that version. Its
-#   <major>.<minor>.<patch> must equal the AssemblyInformationalVersion in
-#   src\Werm.VersionInfo.cs, so the tag and the program agree.
+#   <major>.<minor>.<patch> must equal MajorVer.MinorVer.RevisionVer of
+#   src\Werm.vbp, so the tag and the program agree.
 # - Anything else (a branch or pull request) builds <project version>-ci.<run>.
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
 $repositoryRoot = Split-Path -Parent $PSScriptRoot
-$versionInfo = Get-Content -Raw -LiteralPath (Join-Path $repositoryRoot 'src\Werm.VersionInfo.cs')
-if ($versionInfo -notmatch 'AssemblyInformationalVersion\("(?<version>[0-9]+\.[0-9]+\.[0-9]+)"\)') {
-    throw 'src\Werm.VersionInfo.cs has no AssemblyInformationalVersion.'
-}
-$projectVersion = $Matches.version
+$project = Get-Content -LiteralPath (Join-Path $repositoryRoot 'src\Werm.vbp')
+$projectVersion = (@('MajorVer', 'MinorVer', 'RevisionVer') | ForEach-Object {
+    $line = $project -match "^$_=[0-9]+$" | Select-Object -First 1
+    if (-not $line) {
+        throw "src\Werm.vbp has no $_."
+    }
+    $line.Split('=')[1]
+}) -join '.'
 
 $tag = ''
 $prerelease = $false
@@ -36,7 +39,7 @@ if ($Ref -and $Ref.StartsWith('refs/tags/')) {
         throw "The tag '$tag' is not a release tag (v<major>.<minor>.<patch>[-<prerelease>])."
     }
     if ($Matches.base -ne $projectVersion) {
-        throw "The tag '$tag' does not match the project version $projectVersion (src\Werm.VersionInfo.cs)."
+        throw "The tag '$tag' does not match the project version $projectVersion (src\Werm.vbp)."
     }
     $version = $tag.Substring(1)
     $prerelease = $Matches.ContainsKey('pre') -and $Matches.pre

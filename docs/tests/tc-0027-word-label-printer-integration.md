@@ -23,7 +23,7 @@ and process cleanup. These observations require the controlled physical setup.
 ## Preconditions, environment, and assumptions
 
 - `TC-0025` and `TC-0026` have passed for the selected WERM architecture.
-- Exact Windows, .NET Framework, Word, ODBC, printer-driver, printer, and stock
+- Exact Windows, WFC, Word, ODBC, printer-driver, printer, and stock
   identities are recorded and have matching application bitness where needed.
 - A reviewed representative template contains all nine required tags.
 - Printer safety, stock loading, and operator authorization are established.

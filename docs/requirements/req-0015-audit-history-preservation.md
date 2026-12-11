@@ -45,6 +45,6 @@ None.
 
 The data store exposes append and read operations but no audit update or delete
 operation. Four SQLite triggers reject updates and deletes against existing
-events and field changes. The WPF Product area displays revision/parent lineage
+events and field changes. The Product area displays revision/parent lineage
 and ordered field changes without an edit action. Physical GUI/database
 inspection remains allocated to `TC-0026`.

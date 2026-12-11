@@ -21,8 +21,7 @@ This record tracks the current state of project work, including requirements, pr
 
 ### Prerequisites
 
-- .NET Framework 4.8 build environment
-- x86 and x64 build support
+- WFC, pinned in `tools/Get-Wfc.ps1` (ADR-0014); x64 only
 - SQLite ODBC runtime (pinned version, digest-verified source)
 - Waughtal Shell 1.4.0 for database installation orchestration
 - Microsoft Word for label generation and printing
@@ -52,7 +51,7 @@ This record tracks the current state of project work, including requirements, pr
 
 - WPM package build after Release build
 - Version: 0.1.0-dev
-- x86 or x64 architecture selection
+- x64
 - Packaging builds pinned SQLite ODBC runtime from digest-verified source
 - Includes versioned install/remove registration scripts
 

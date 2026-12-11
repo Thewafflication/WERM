@@ -124,8 +124,8 @@ as a hostile process it can contain.
 
 Automated authorization, credential persistence, transaction, input, failure,
 settings, migration, ODBC, package-install, and version-resource tests run on
-both x86 and x64 GitHub runners. CI evidence identifies the source revision and
-architecture. The security reviewer must additionally inspect dependency
+x64 GitHub runners, compiled and in the WFC interpreter. CI evidence identifies
+the source revision and architecture. The security reviewer must additionally inspect dependency
 provenance, the exact release packages, the signing record, Defender results,
 the database/template ACLs, and the `TC-0026`/`TC-0027` physical evidence.
 

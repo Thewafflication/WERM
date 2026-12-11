@@ -48,7 +48,7 @@ None.
 
 ## Implementation Record
 
-The WPF Maintenance tab loads and saves customer-product prices only after a
+The Maintenance tab loads and saves customer-product prices only after a
 password-gated session is established. Saves pass through the authorized
 application service and atomic ODBC price/audit transaction. A physical
 GUI/database workflow test remains pending.

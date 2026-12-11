@@ -2,7 +2,7 @@
 
 **Content type:** Architecture decision record
 
-**Status:** Accepted
+**Status:** Superseded by [ADR-0014](adr-0014-build-werm-as-a-vb6-program-with-wfc.md)
 
 **Date:** 2026-08-22
 
@@ -58,5 +58,5 @@ platform without providing a necessary version 0.1.0 capability.
 
 ## References
 
-- [REQ-0001: .NET Framework target](requirements/req-0001-dotnet-framework-target.md)
+- [REQ-0001](requirements/req-0001-wfc-vb6-program.md), now retargeted by ADR-0014
 - [ADR-0003: Use Microsoft Word for label generation and printing](adr-0003-use-word-for-label-printing.md)

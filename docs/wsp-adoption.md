@@ -15,6 +15,13 @@
 **Approval:** Product-owner direction to use WSP for WERM; dispositions
 accepted by the process owner on 2026-08-24
 
+**Change of implementation, 2026-12-03:** WERM became a VB6 program built with
+WFC for x64 only ([ADR-0014](adr-0014-build-werm-as-a-vb6-program-with-wfc.md)).
+Dispositions below that name C#, .NET, MSBuild, managed PDBs, Debug/Release
+configurations, DLLs, or x86 were accepted for the earlier C# application and
+need the process owner's review; TD-002 no longer has a subject. Version
+identity and the x64 image are now checked by `tools/Build-WpmPackage.ps1`.
+
 ## Adoption Rule
 
 Common WSP requirements and requirements from every selected profile apply to

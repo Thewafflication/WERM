@@ -4,6 +4,9 @@
 
 **Date:** 2026-08-22
 
+**Implementation note, 2026-12-03:** the decision stands; it is now implemented
+in VB6 for x64 ([ADR-0014](adr-0014-build-werm-as-a-vb6-program-with-wfc.md)).
+
 ## Context
 
 The milestone requires repeatable packages and controlled tests. The requested

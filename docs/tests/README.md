@@ -7,9 +7,9 @@ complete manual procedures and retain operator observations separately.
 
 | Test | Requirement | Purpose |
 | --- | --- | --- |
-| [TC-0001](tc-0001-dotnet-framework-target.md) | `REQ-0001` | Verify the compiled .NET Framework 4.8 identity |
+| [TC-0001](tc-0001-wfc-vb6-build-target.md) | `REQ-0001` | Verify the WFC-built VB6 program target |
 | [TC-0002](tc-0002-application-identity.md) | `REQ-0001` | Verify the shared WERM 0.1.0 application identity |
-| [TC-0003](tc-0003-explicit-architecture.md) | `ADR-0008` | Verify that x86 and x64 builds execute with explicit bitness |
+| [TC-0003](tc-0003-explicit-architecture.md) | `ADR-0014` | Verify that the tests execute as the explicit x64 process |
 | [TC-0004](tc-0004-product-required-values.md) | `REQ-0007`, `REQ-0008` | Verify required product identity and description rules |
 | [TC-0005](tc-0005-product-label-facts.md) | `REQ-0009`, `REQ-0010` | Verify ingredients and safe-handling states |
 | [TC-0006](tc-0006-customer-product-price.md) | `REQ-0011` | Verify customer/product/price identity and amount rules |
@@ -24,15 +24,15 @@ complete manual procedures and retain operator observations separately.
 | [TC-0015](tc-0015-price-audit-lineage.md) | `REQ-0011`, `REQ-0013`, `REQ-0014`, `REQ-0019` | Verify customer-price differences and parent revision lineage |
 | [TC-0016](tc-0016-write-authorization-boundary.md) | `REQ-0012`, `REQ-0016`–`REQ-0018` | Verify application writes require a valid maintenance session |
 | [TC-0017](tc-0017-append-only-audit-schema.md) | `REQ-0015` | Verify database triggers protect existing audit rows |
-| [TC-0018](tc-0018-credential-persistence.md) | `REQ-0012`, `REQ-0019` | Verify Base64 verifier mapping through parameterized ADO.NET commands |
+| [TC-0018](tc-0018-credential-persistence.md) | `REQ-0012`, `REQ-0019` | Verify Base64 verifier mapping through parameterized ADO commands |
 | [TC-0019](tc-0019-customer-insertion.md) | `REQ-0017`, `REQ-0019` | Verify parameterized customer insertion without deletion |
 | [TC-0020](tc-0020-label-field-mapping.md) | `REQ-0003`, `REQ-0004` | Verify the nine product/customer/price field mappings and formats |
 | [TC-0021](tc-0021-word-template-population.md) | `REQ-0004`, `REQ-0005` | Verify tagged-field population and direct-print arguments |
 | [TC-0022](tc-0022-missing-word-field.md) | `REQ-0004` | Verify a missing required Word tag fails before population or printing |
 | [TC-0023](tc-0023-label-record-workflow.md) | `REQ-0003`, `REQ-0005` | Verify selected-record retrieval and print-job creation |
 | [TC-0024](tc-0024-print-failure-cleanup.md) | `REQ-0005` | Verify working-document cleanup after a print failure |
-| [TC-0025](tc-0025-sqlite-odbc-wsh-integration.md) | `REQ-0002`, `REQ-0019`–`REQ-0021` | Verify real SQLite ODBC and Waughtal Shell installation states on x86/x64 |
-| [TC-0026](tc-0026-authorized-gui-maintenance.md) | `REQ-0012`, `REQ-0015`–`REQ-0018` | Verify the authenticated WPF maintenance and audit-history workflow |
+| [TC-0025](tc-0025-sqlite-odbc-wsh-integration.md) | `REQ-0002`, `REQ-0019`–`REQ-0021` | Verify real SQLite ODBC and Waughtal Shell installation states on x64 |
+| [TC-0026](tc-0026-authorized-gui-maintenance.md) | `REQ-0012`, `REQ-0015`–`REQ-0018` | Verify the authenticated maintenance and audit-history workflow |
 | [TC-0027](tc-0027-word-label-printer-integration.md) | `REQ-0003`–`REQ-0006` | Verify actual Word automation and physical label output |
 | [TC-0028](tc-0028-wpm-clean-install.md) | `REQ-0001`, `REQ-0006`, `REQ-0020`, `REQ-0021` | Verify clean WPM install, launch, recovery, and removal |
 | [TC-0029](tc-0029-database-settings-persistence.md) | `REQ-0022` | Verify versioned, non-secret per-user database settings |

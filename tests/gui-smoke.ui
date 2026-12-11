@@ -1,0 +1,56 @@
+wait 300
+get frmMain.lblStatus caption
+screenshot frmMain 1-print
+ui frmMain.tabMain select database
+wait 200
+get frmMain.fraDatabase visible
+get frmMain.optDriverMode value
+get frmMain.optDsnMode value
+click frmMain.cmdCreateDatabase
+wait 1500
+get frmMain.lblStatus caption
+click frmMain.cmdTestDatabase
+wait 800
+get frmMain.lblStatus caption
+screenshot frmMain 2-database
+ui frmMain.tabMain select maintenance
+wait 200
+set frmMain.txtMaintenancePassword maintenance password 1
+set frmMain.txtConfirmPassword maintenance password 1
+click frmMain.cmdInitializePassword
+wait 2500
+get frmMain.lblStatus caption
+set frmMain.txtOperator Pat
+set frmMain.txtMaintenancePassword maintenance password 1
+click frmMain.cmdUnlock
+wait 2500
+get frmMain.lblStatus caption
+set frmMain.txtProductPlu 0042
+set frmMain.txtProductDescription Smoked Ham
+set frmMain.txtIngredients Pork, water, salt
+click frmMain.chkSafeHandling
+click frmMain.cmdSaveProduct
+wait 1200
+get frmMain.lblStatus caption
+set frmMain.txtCustomerCode C-100
+set frmMain.txtCustomerName Corner Market
+click frmMain.cmdSaveCustomer
+wait 1200
+get frmMain.lblStatus caption
+get frmMain.txtCustomerId text
+set frmMain.txtPriceCustomerId 1
+set frmMain.txtPriceProductPlu 0042
+set frmMain.txtPriceAmount 12.99
+set frmMain.txtPriceBasis per lb
+click frmMain.cmdSavePrice
+wait 1200
+get frmMain.lblStatus caption
+click frmMain.cmdLoadAuditHistory
+wait 1200
+get frmMain.lstAuditHistory listcount
+screenshot frmMain 3-maintenance
+click frmMain.cmdLock
+wait 200
+get frmMain.cmdSavePrice enabled
+get frmMain.lblStatus caption
+close frmMain

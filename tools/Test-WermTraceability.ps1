@@ -226,7 +226,7 @@ if (-not (Test-Path -LiteralPath $resolvedManual -PathType Leaf)) {
             $errors.Add("Manual result has no controlled specification: $id")
         }
         if ([string]$result.status -notin @(
-            'Pass', 'Fail', 'Blocked', 'Inconclusive', 'Not run', 'Not applicable')) {
+            'Pass', 'Fail', 'Blocked', 'Inconclusive', 'Not run', 'Not applicable', 'Waived')) {
             $errors.Add("Manual result has an invalid status: $id")
         }
         if ([string]$result.status -ne 'Pass' -and
