@@ -6,6 +6,7 @@ wait 200
 get frmMain.fraDatabase visible
 get frmMain.optDriverMode value
 get frmMain.optDsnMode value
+get frmMain.cboOdbcDriver enabled
 click frmMain.cmdCreateDatabase
 wait 1500
 get frmMain.lblStatus caption

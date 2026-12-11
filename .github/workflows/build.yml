@@ -85,10 +85,12 @@ jobs:
         env:
           WPM_PRIVATE_KEY: ${{ secrets.WPM_RELEASE_PRIVATE_KEY }}
         run: |
-          # A tag build signs with the release key when the repository has
-          # one (secret WPM_RELEASE_PRIVATE_KEY); otherwise it is unsigned.
+          # A tag build, and a run started by hand (to test signing without
+          # publishing), sign with the release key when the repository has
+          # one (secret WPM_RELEASE_PRIVATE_KEY). Other builds are unsigned.
           $key = ''
-          if ($env:WERM_RELEASE_TAG -and $env:WPM_PRIVATE_KEY) {
+          $signs = $env:WERM_RELEASE_TAG -or $env:GITHUB_EVENT_NAME -eq 'workflow_dispatch'
+          if ($signs -and $env:WPM_PRIVATE_KEY) {
             $key = Join-Path $env:RUNNER_TEMP 'werm-release.private'
             [IO.File]::WriteAllText($key, $env:WPM_PRIVATE_KEY)
           }
@@ -98,6 +100,16 @@ jobs:
           } finally {
             if ($key) { Remove-Item -LiteralPath $key -Force -ErrorAction SilentlyContinue }
           }
+          "WERM_SIGNED=$(([bool]$key).ToString().ToLowerInvariant())" |
+            Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Check the package signature
+        if: env.WERM_SIGNED == 'true'
+        shell: pwsh
+        run: >-
+          ./tools/Test-WermPackageSignature.ps1
+          -PackagePath 'out/packages/werm-x64-${{ env.WERM_VERSION }}.zip'
+          -WpmPath $env:WPM_EXE
 
       - name: Run clean WPM install, launch, and removal
         shell: pwsh
@@ -107,6 +119,7 @@ jobs:
           -Version '${{ env.WERM_VERSION }}'
           -PackagePath 'out/packages/werm-x64-${{ env.WERM_VERSION }}.zip'
           -WpmPath $env:WPM_EXE
+          -Signed:($env:WERM_SIGNED -eq 'true')
 
       - name: Validate traceability and generate test report
         shell: pwsh
@@ -198,13 +211,16 @@ jobs:
 
       - name: Write the release notes
         shell: pwsh
-        env:
-          SIGNED: ${{ secrets.WPM_RELEASE_PRIVATE_KEY != '' }}
         run: |
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $zip = [IO.Compression.ZipFile]::OpenRead(
+            (Resolve-Path "out/release/werm-x64-$env:WERM_VERSION.zip").Path)
+          $signed = [bool]($zip.Entries.FullName -match '^\.wpm[\\/]signature\.json$')
+          $zip.Dispose()
           ./tools/New-WermReleaseNotes.ps1 -Version $env:WERM_VERSION `
             -BaseVersion $env:WERM_BASE_VERSION -Tag $env:WERM_RELEASE_TAG `
             -Repository $env:GITHUB_REPOSITORY -SourceRevision $env:GITHUB_SHA `
-            -Signed:($env:SIGNED -eq 'true') -OutputPath out/release-notes.md
+            -Signed:$signed -OutputPath out/release-notes.md
           Get-Content out/release-notes.md
 
       - name: Publish the GitHub release

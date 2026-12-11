@@ -8,7 +8,7 @@ param(
     [string] $Wfc,
 
     # The oldest WFC version WERM builds with.
-    [string] $WfcVersion = '0.9.0',
+    [string] $WfcVersion = '0.9.10',
 
     # The SQLite ODBC driver DLL for this architecture. The default is the one
     # tools\Build-SqliteOdbc.ps1 builds.

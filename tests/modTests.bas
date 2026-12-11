@@ -326,7 +326,7 @@ End Function
 ' ----- TC-0002 to TC-0006: identity and domain -----------------------------------
 
 ' TC-0001: WERM is the VB6 project src\Werm.vbp, a Windows program started
-' from its main form and built with WFC 0.9.0 or later.
+' from its main form and built with WFC 0.9.10 or later.
 Private Sub TestBuildTarget()
     Dim project As String, wfcVersion As String, parts() As String
     project = ReadAllText(RepositoryPath("src\Werm.vbp"))
@@ -340,19 +340,21 @@ Private Sub TestBuildTarget()
         parts = Split(wfcVersion, ".")
         Check UBound(parts) >= 2, "WFC version " & wfcVersion
         If UBound(parts) >= 2 Then
-            Check CLng(parts(0)) > 0 Or CLng(parts(1)) >= 9, "built with WFC 0.9.0 or later, not " & wfcVersion
+            Check CLng(parts(0)) * 1000000 + CLng(parts(1)) * 1000 + CLng(parts(2)) >= 9010, _
+                "built with WFC 0.9.10 or later, not " & wfcVersion
         End If
     End If
 End Sub
 
 Private Sub TestApplicationIdentity()
-    Dim project As String
+    Dim project As String, parts() As String
     Equal "Waughtal Enterprise Resource Management", WERM_PRODUCT_NAME, "product name"
     Equal "WERM", WERM_SHORT_NAME, "short name"
-    Equal "0.1.0", WERM_VERSION, "version"
     project = ReadAllText(RepositoryPath("src\Werm.vbp"))
-    Check InStr(project, "MajorVer=0" & vbCrLf & "MinorVer=1" & vbCrLf & "RevisionVer=0" & vbCrLf) > 0, _
-        "the project version is 0.1.0"
+    parts = Split(WERM_VERSION, ".")
+    Equal 2, UBound(parts), "a version of three numbers"
+    Check InStr(project, "MajorVer=" & parts(0) & vbCrLf & "MinorVer=" & parts(1) & vbCrLf & "RevisionVer=" & parts(2) & vbCrLf) > 0, _
+        "the project and the program carry the same version, " & WERM_VERSION
     Check InStr(project, "VersionProductName=""Waughtal Enterprise Resource Management""") > 0, "the project product name"
 End Sub
 
@@ -920,6 +922,12 @@ Private Sub TestSettingsPersistence()
     Equal "", loaded.OdbcDsn, "an empty element overrides the fallback"
     Equal "C:\Templates\label & tag <1>.dotx", loaded.WordTemplatePath, "template path with markup characters"
     Check InStr(ReadAllText(path), "<WermSettings version=""1"">") > 0, "the C# settings format"
+    Equal "WERM 0.1.1 SQLite3 ODBC Driver 0.99991 (x64)", CurrentPackageDriver("WERM 0.1.0 SQLite3 ODBC Driver 0.99991 (x64)", _
+        "WERM 0.1.1 SQLite3 ODBC Driver 0.99991 (x64)"), "settings saved by an older package use this package's driver"
+    Equal "SQLite3 ODBC Driver", CurrentPackageDriver("SQLite3 ODBC Driver", "WERM 0.1.1 SQLite3 ODBC Driver 0.99991 (x64)"), _
+        "another driver stays as chosen"
+    Equal "WERM 0.1.0 SQLite3 ODBC Driver 0.99991 (x64)", CurrentPackageDriver("WERM 0.1.0 SQLite3 ODBC Driver 0.99991 (x64)", ""), "without a packaged driver the saved one stays"
+    Equal "", CurrentPackageDriver("", "WERM 0.1.1 SQLite3 ODBC Driver 0.99991 (x64)"), "a DSN setting gains no driver"
     Set loaded = LoadSettingsFile(mWorkDirectory & "\none.xml", fallback)
     Equal "Fallback DSN", loaded.OdbcDsn, "a missing file gives the fallback"
     f = FreeFile

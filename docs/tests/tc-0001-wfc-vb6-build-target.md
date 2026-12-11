@@ -17,7 +17,7 @@
 ## Objective
 
 Verify that WERM is the VB6 Windows program `src/Werm.vbp`, started from its
-main form, and that the tests run with WFC 0.9.0 or later.
+main form, and that the tests run with WFC 0.9.10 or later.
 
 ## Preconditions
 
@@ -34,7 +34,7 @@ main form, and that the tests run with WFC 0.9.0 or later.
 ## Expected Result
 
 The project is `Type=Exe`, starts with `frmMain` and includes `frmMain.frm`;
-the WFC version is 0.9.0 or later; the test records `PASS`, and the runner
+the WFC version is 0.9.10 or later; the test records `PASS`, and the runner
 returns zero when all cases pass.
 
 ## Postconditions

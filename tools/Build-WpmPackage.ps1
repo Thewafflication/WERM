@@ -41,8 +41,10 @@ if (-not (Test-Path -LiteralPath (Join-Path $programDirectory 'Werm.exe') -PathT
 # The program must carry WERM's identity and be a native x64 image.
 $programPath = Join-Path $programDirectory 'Werm.exe'
 $identity = (Get-Item -LiteralPath $programPath).VersionInfo
+# VB6 writes a file version as Major.Minor.0.Revision: 0.1.1 is 0.1.0.1.
+$major, $minor, $revision = $Version.Split('-')[0].Split('.')
 if ($identity.ProductName -ne 'Waughtal Enterprise Resource Management' -or
-    $identity.FileVersion -ne "$($Version.Split('-')[0]).0") {
+    $identity.FileVersion -ne "$major.$minor.0.$revision") {
     throw "Werm.exe identifies itself as '$($identity.ProductName)' $($identity.FileVersion), not WERM $Version."
 }
 $image = [IO.File]::ReadAllBytes($programPath)

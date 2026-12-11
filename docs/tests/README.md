@@ -8,7 +8,7 @@ complete manual procedures and retain operator observations separately.
 | Test | Requirement | Purpose |
 | --- | --- | --- |
 | [TC-0001](tc-0001-wfc-vb6-build-target.md) | `REQ-0001` | Verify the WFC-built VB6 program target |
-| [TC-0002](tc-0002-application-identity.md) | `REQ-0001` | Verify the shared WERM 0.1.0 application identity |
+| [TC-0002](tc-0002-application-identity.md) | `REQ-0001` | Verify the shared WERM application identity and version |
 | [TC-0003](tc-0003-explicit-architecture.md) | `ADR-0014` | Verify that the tests execute as the explicit x64 process |
 | [TC-0004](tc-0004-product-required-values.md) | `REQ-0007`, `REQ-0008` | Verify required product identity and description rules |
 | [TC-0005](tc-0005-product-label-facts.md) | `REQ-0009`, `REQ-0010` | Verify ingredients and safe-handling states |

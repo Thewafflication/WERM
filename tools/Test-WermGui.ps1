@@ -63,6 +63,7 @@ $missing = @(@(
     'frmMain.fraDatabase.visible = True',
     'frmMain.optDriverMode.value = False',
     'frmMain.optDsnMode.value = True',
+    'frmMain.cboOdbcDriver.enabled = False',
     'Database creation/validation succeeded.',
     'Connection succeeded and the WERM schema is valid.',
     'Maintenance password initialized.',
@@ -76,5 +77,17 @@ $missing = @(@(
     'Maintenance locked.') | Where-Object { -not $output.Contains($_) })
 if ($exitCode -ne 0 -or $missing.Count -gt 0) {
     throw "The GUI smoke test failed (exit $exitCode). Not reported: $($missing -join ' | ')"
+}
+# The first page is painted in the form's color, not white (WFC before 0.9.10).
+Add-Type -AssemblyName System.Drawing
+$picture = [Drawing.Bitmap]::new((Join-Path $OutputDirectory 'frmMain-1-print.png'))
+try {
+    $color = $picture.GetPixel([int]($picture.Width * 0.7), [int]($picture.Height * 0.6))
+}
+finally {
+    $picture.Dispose()
+}
+if ($color.R -eq 255 -and $color.G -eq 255 -and $color.B -eq 255) {
+    throw 'The GUI smoke test failed: the first page is painted white.'
 }
 Write-Host "GUI smoke test passed. Screenshots: $OutputDirectory"

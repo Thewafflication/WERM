@@ -10,11 +10,11 @@ Private Const cdlCancel As Long = 32755
 
 Private mServices As CServices
 Private mSession As CSession
-Private mActivated As Boolean
 
 ' ----- Start-up and tabs -------------------------------------------------------
 
 Private Sub Form_Load()
+    Me.Caption = WERM_SHORT_NAME & " " & WERM_VERSION & " - Label Printing"
     tabMain.Tabs.Clear
     tabMain.Tabs.Add , "print", "Print label"
     tabMain.Tabs.Add , "database", "Database configuration"
@@ -38,15 +38,6 @@ Private Sub Form_Load()
     RefreshOdbcCatalog
 End Sub
 
-' WFC 0.9.9 paints a page shown during Form_Load with a white background;
-' showing it again once the window is up paints it in the form's color.
-Private Sub Form_Activate()
-    If mActivated Then Exit Sub
-    mActivated = True
-    fraPrint.Visible = False
-    fraPrint.Visible = True
-End Sub
-
 Private Sub tabMain_Click()
     If Not tabMain.SelectedItem Is Nothing Then ShowPage tabMain.SelectedItem.Index
 End Sub
@@ -66,10 +57,11 @@ Private Sub LoadConfigurationForm()
     cboOdbcDriver.Text = settings.OdbcDriverName
     cboOdbcDsn.Text = settings.OdbcDsn
     txtConfigTemplatePath.Text = settings.WordTemplatePath
-    ' Both are set: WFC 0.9.9 does not clear the other button of the group
-    ' when code sets one.
-    optDsnMode.Value = (Len(Trim$(settings.OdbcDsn)) > 0)
-    optDriverMode.Value = Not optDsnMode.Value
+    If Len(Trim$(settings.OdbcDsn)) > 0 Then
+        optDsnMode.Value = True
+    Else
+        optDriverMode.Value = True
+    End If
     lblSettingsLocation.Caption = "Per-user settings file: " & mServices.SettingsFilePath
     If mServices.EnvironmentOverrides.Count = 0 Then
         lblEnvironmentOverrides.Caption = "No WERM environment-variable overrides are active."

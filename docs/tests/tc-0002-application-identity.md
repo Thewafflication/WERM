@@ -26,5 +26,5 @@ Run the controlled tests through `tools/Run-WermTests.ps1`.
 ## Expected Result
 
 The short name is `WERM`, the product name is Waughtal Enterprise Resource
-Management, the milestone identity and the project version are `0.1.0`, and
+Management, the program and `src/Werm.vbp` carry the same version, and
 the test records `PASS`.

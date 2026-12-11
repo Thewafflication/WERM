@@ -24,6 +24,8 @@
 - [Install-Wpm.ps1](Install-Wpm.ps1) installs the pinned WPM on a CI runner.
 - [Build-WpmPackage.ps1](Build-WpmPackage.ps1) checks the program's identity and
   builds and structurally validates the WPM package.
+- [Test-WermPackageSignature.ps1](Test-WermPackageSignature.ps1) checks a
+  package's signature against the release key.
 - [Get-WermReleaseVersion.ps1](Get-WermReleaseVersion.ps1),
   [Test-WermReleaseGate.ps1](Test-WermReleaseGate.ps1),
   [New-WermReleaseNotes.ps1](New-WermReleaseNotes.ps1) and

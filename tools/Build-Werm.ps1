@@ -8,7 +8,7 @@ param(
     [string] $Wfc,
 
     # The oldest WFC version WERM builds with.
-    [string] $WfcVersion = '0.9.0'
+    [string] $WfcVersion = '0.9.10'
 )
 
 # Builds WERM (src\Werm.vbp) with WFC into out\bin\<arch>\Werm.exe, with the

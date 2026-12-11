@@ -39,7 +39,5 @@ window and keeps screenshots. CI has no Word, so the Word check is local only.
 - An absent ingredients statement or price basis removes the content control
   from the working document, so the label is blank there. An empty control
   would print Word's placeholder text.
-- Worked around in WFC 0.9.9: the first of overlapping controls is drawn on
-  top, so the TabStrip follows the page frames in the form; setting one option
-  button in code does not clear the other, so both are set; and a page shown
-  during `Form_Load` is painted white until it is shown again.
+- The window needs WFC 0.9.10 or later: earlier versions left both connection
+  options selected when code set one, and painted the first page white.

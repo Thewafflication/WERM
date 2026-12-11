@@ -82,7 +82,8 @@ commands, evidence location, operator, and review approval.
 The evidence must prove that:
 
 - x86 files contain x86 PE headers and x64 files contain x64 PE headers;
-- every PE reports product version 0.1.0 and file version 0.1.0.0 with the
+- every PE reports the release version, as VB6 writes it
+  (`Major.Minor.0.Revision`: 0.1.0.0 for 0.1.0, 0.1.0.1 for 0.1.1), with the
   controlled Waughtal product identity;
 - the extracted PE files are byte-for-byte the files that were signed,
   verified, scanned, installed, and packaged;
