@@ -7,6 +7,7 @@ results, test report, and traceability record for 30 days in its
 
 - [0.1.0 readiness record](0.1.0-readiness.md): approved with exceptions
 - [0.1.0 manual result inventory](0.1.0-manual-results.json)
+- [0.1.1 manual result inventory](0.1.1-manual-results.json)
 
 ## Publishing a release
 
@@ -24,6 +25,7 @@ and the test report.
   `Pass`, or as `Waived` with the owner's rationale
   (`tools/Test-WermReleaseGate.ps1`). Otherwise nothing is released. The
   release notes list the waived tests.
-- The package is signed when the repository has the secret
-  `WPM_RELEASE_PRIVATE_KEY` (a WPM private key); without it the package is
+- The package is signed with the [release key](../../release_keys/README.md)
+  (secret `WPM_RELEASE_PRIVATE_KEY`), and the build fails if the signature does
+  not match the public key in the repository. Without the secret the package is
   unsigned, and `wpm install` needs `--allow-unsigned`.
