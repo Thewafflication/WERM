@@ -7,6 +7,7 @@ results, test report, and traceability record for 30 days in its
 
 - [0.1.0 readiness record](0.1.0-readiness.md): approved with exceptions
 - [0.1.0 manual result inventory](0.1.0-manual-results.json)
+- [0.1.1 readiness record](0.1.1-readiness.md): approved with exceptions
 - [0.1.1 manual result inventory](0.1.1-manual-results.json)
 
 ## Publishing a release
