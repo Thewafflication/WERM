@@ -169,7 +169,7 @@ out.append("VERSION 5.00")
 out.append('Object = "{831FDD16-0C5C-11D2-A9FC-0000F8754DA1}#2.0#0"; "MSCOMCTL.OCX"')
 out.append('Object = "{F9043C88-F6F2-101A-A3C9-08002B2F49FB}#1.2#0"; "comdlg32.ocx"')
 out.append("Begin VB.Form frmMain")
-for k, v in [("Caption", '"WERM 0.1.0 - Label Printing"'), ("ClientHeight", 11520), ("ClientLeft", 60),
+for k, v in [("Caption", '"WERM - Label Printing"'), ("ClientHeight", 11520), ("ClientLeft", 60),
              ("ClientTop", 405), ("ClientWidth", 15780), ("StartUpPosition", "2  'CenterScreen")]:
     out.append(f"   {k:<16}=   {v}")
 for child in children:

@@ -346,13 +346,14 @@ Private Sub TestBuildTarget()
 End Sub
 
 Private Sub TestApplicationIdentity()
-    Dim project As String
+    Dim project As String, parts() As String
     Equal "Waughtal Enterprise Resource Management", WERM_PRODUCT_NAME, "product name"
     Equal "WERM", WERM_SHORT_NAME, "short name"
-    Equal "0.1.0", WERM_VERSION, "version"
     project = ReadAllText(RepositoryPath("src\Werm.vbp"))
-    Check InStr(project, "MajorVer=0" & vbCrLf & "MinorVer=1" & vbCrLf & "RevisionVer=0" & vbCrLf) > 0, _
-        "the project version is 0.1.0"
+    parts = Split(WERM_VERSION, ".")
+    Equal 2, UBound(parts), "a version of three numbers"
+    Check InStr(project, "MajorVer=" & parts(0) & vbCrLf & "MinorVer=" & parts(1) & vbCrLf & "RevisionVer=" & parts(2) & vbCrLf) > 0, _
+        "the project and the program carry the same version, " & WERM_VERSION
     Check InStr(project, "VersionProductName=""Waughtal Enterprise Resource Management""") > 0, "the project product name"
 End Sub
 

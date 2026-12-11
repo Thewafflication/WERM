@@ -1,11 +1,11 @@
 Attribute VB_Name = "modWerm"
-' WERM 0.1.0 (VB6 port): application identity, error numbers and the text,
+' WERM: application identity, error numbers and the text,
 ' time, encoding and parsing helpers the other modules share.
 Option Explicit
 
 Public Const WERM_PRODUCT_NAME As String = "Waughtal Enterprise Resource Management"
 Public Const WERM_SHORT_NAME As String = "WERM"
-Public Const WERM_VERSION As String = "0.1.0"
+Public Const WERM_VERSION As String = "0.1.1"
 
 ' Errors raised by WERM (vbObjectError + n), each a .NET exception type of the
 ' C# application.

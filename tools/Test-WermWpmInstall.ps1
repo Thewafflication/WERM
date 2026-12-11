@@ -18,6 +18,9 @@ param(
 
     [string] $SourceRevision = $env:GITHUB_SHA,
 
+    # The package is signed by a trusted key: install without --allow-unsigned.
+    [switch] $Signed,
+
     [string] $OutputDirectory = 'out\integration-results'
 )
 
@@ -64,8 +67,11 @@ if ([string]::IsNullOrWhiteSpace($SourceRevision)) {
 
 try {
     $started = [DateTimeOffset]::UtcNow
-    $installOutput = @(& $WpmPath install $resolvedPackage `
-        --allow-unsigned 2>&1 | ForEach-Object { [string] $_ })
+    $installArguments = @('install', $resolvedPackage)
+    if (-not $Signed) {
+        $installArguments += '--allow-unsigned'
+    }
+    $installOutput = @(& $WpmPath @installArguments 2>&1 | ForEach-Object { [string] $_ })
     if ($LASTEXITCODE -ne 0) {
         throw "WPM install failed: $($installOutput -join [Environment]::NewLine)"
     }

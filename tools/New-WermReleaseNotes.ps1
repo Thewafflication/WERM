@@ -6,7 +6,7 @@ param(
     [Parameter(Mandatory)] [string] $Repository,
     [Parameter(Mandatory)] [string] $SourceRevision,
 
-    # The package carries a WPM signature.
+    # The package is signed by the key in release_keys\werm-release.public.
     [switch] $Signed,
 
     [Parameter(Mandatory)] [string] $OutputPath
@@ -29,13 +29,22 @@ $lines = @(
     '',
     'Needs 64-bit Windows and 64-bit Microsoft Word. The package brings its own SQLite ODBC driver and registers it. From an administrator prompt:',
     '',
-    '```powershell',
+    '```powershell'
+)
+if ($Signed) {
+    $lines += @(
+        "Invoke-WebRequest https://raw.githubusercontent.com/$Repository/$Tag/release_keys/werm-release.public -OutFile werm-release.public",
+        'wpm trust add werm-release.public')
+}
+$lines += @(
     "wpm repo add https://github.com/$Repository/releases/download/$Tag",
     'wpm update',
     "wpm install werm$allow",
     '```'
 )
-if (-not $Signed) {
+if ($Signed) {
+    $lines += @('', 'The package is signed. The first two commands trust the WERM release key; you need them only once.')
+} else {
     $lines += @('', 'The package is not signed, so `wpm` needs `--allow-unsigned`. `SHA256SUMS` lists the digest of the package.')
 }
 
