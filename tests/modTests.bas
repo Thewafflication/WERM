@@ -326,7 +326,7 @@ End Function
 ' ----- TC-0002 to TC-0006: identity and domain -----------------------------------
 
 ' TC-0001: WERM is the VB6 project src\Werm.vbp, a Windows program started
-' from its main form and built with WFC 0.9.0 or later.
+' from its main form and built with WFC 0.9.10 or later.
 Private Sub TestBuildTarget()
     Dim project As String, wfcVersion As String, parts() As String
     project = ReadAllText(RepositoryPath("src\Werm.vbp"))
@@ -340,7 +340,8 @@ Private Sub TestBuildTarget()
         parts = Split(wfcVersion, ".")
         Check UBound(parts) >= 2, "WFC version " & wfcVersion
         If UBound(parts) >= 2 Then
-            Check CLng(parts(0)) > 0 Or CLng(parts(1)) >= 9, "built with WFC 0.9.0 or later, not " & wfcVersion
+            Check CLng(parts(0)) * 1000000 + CLng(parts(1)) * 1000 + CLng(parts(2)) >= 9010, _
+                "built with WFC 0.9.10 or later, not " & wfcVersion
         End If
     End If
 End Sub

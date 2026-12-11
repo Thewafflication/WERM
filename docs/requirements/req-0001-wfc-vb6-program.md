@@ -13,7 +13,7 @@ This requirement applies to the WERM program from version 0.1.0.
 ## Requirement
 
 WERM shall be a Windows x64 desktop program built from the VB6
-project `src/Werm.vbp` with WFC 0.9.0 or later, identifying itself as
+project `src/Werm.vbp` with WFC 0.9.10 or later, identifying itself as
 Waughtal Enterprise Resource Management with its release version.
 
 ## Rationale
@@ -29,7 +29,7 @@ the stakeholder's VB6-compatible toolchain (ADR-0014).
 
 Inspect the project and the toolchain the tests run with, and install the
 built package. Verification passes when the project is a Windows program
-started from its main form, built with WFC 0.9.0 or later, carries its release
+started from its main form, built with WFC 0.9.10 or later, carries its release
 version and the product name, and the installed program starts.
 
 ## Relationships

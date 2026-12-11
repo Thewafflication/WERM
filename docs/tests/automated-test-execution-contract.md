@@ -24,7 +24,7 @@ precedence when it is more specific.
 
 - The repository and WSP submodule are at the test baseline identified by the
   execution record.
-- The pinned WFC release (`tools/Get-Wfc.ps1`, 0.9.0 or later) and the
+- The pinned WFC release (`tools/Get-Wfc.ps1`, 0.9.10 or later) and the
   source-built SQLite ODBC driver for x64 are available.
 - The tests, program modules, migration, and scripts come from the same source
   revision.
