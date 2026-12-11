@@ -102,13 +102,25 @@ End Sub
 ' Defaults, the per-user file, then WERM_DATABASE_PATH, WERM_ODBC_DRIVER,
 ' WERM_ODBC_DSN and WERM_WORD_TEMPLATE; `overrides` gets the variables used.
 Public Function LoadEffectiveSettings(ByVal overrides As Collection) As CSettings
-    Dim settings As CSettings
-    Set settings = LoadSettingsFile(SettingsFilePath(), DefaultSettings())
+    Dim settings As CSettings, defaults As CSettings
+    Set defaults = DefaultSettings()
+    Set settings = LoadSettingsFile(SettingsFilePath(), defaults)
+    settings.OdbcDriverName = CurrentPackageDriver(settings.OdbcDriverName, defaults.OdbcDriverName)
     ApplyOverride settings, "DatabasePath", "WERM_DATABASE_PATH", overrides
     ApplyOverride settings, "OdbcDriverName", "WERM_ODBC_DRIVER", overrides
     ApplyOverride settings, "OdbcDsn", "WERM_ODBC_DSN", overrides
     ApplyOverride settings, "WordTemplatePath", "WERM_WORD_TEMPLATE", overrides
     Set LoadEffectiveSettings = settings
+End Function
+
+' The driver to use for a saved driver name. Each WERM package registers its
+' driver under a name with its version, and names it in Werm.config. Settings
+' saved by another version name a driver that went with that package, so they
+' move to this package's driver; any other driver stays as chosen.
+Public Function CurrentPackageDriver(ByVal savedName As String, ByVal packageName As String) As String
+    Const PACKAGE_DRIVER As String = "WERM #*.#*.#* SQLite3 ODBC Driver *"
+    CurrentPackageDriver = savedName
+    If savedName Like PACKAGE_DRIVER And packageName Like PACKAGE_DRIVER Then CurrentPackageDriver = packageName
 End Function
 
 Private Sub ApplyOverride(ByVal settings As CSettings, ByVal propertyName As String, ByVal variable As String, _

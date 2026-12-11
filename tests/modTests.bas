@@ -922,6 +922,12 @@ Private Sub TestSettingsPersistence()
     Equal "", loaded.OdbcDsn, "an empty element overrides the fallback"
     Equal "C:\Templates\label & tag <1>.dotx", loaded.WordTemplatePath, "template path with markup characters"
     Check InStr(ReadAllText(path), "<WermSettings version=""1"">") > 0, "the C# settings format"
+    Equal "WERM 0.1.1 SQLite3 ODBC Driver 0.99991 (x64)", CurrentPackageDriver("WERM 0.1.0 SQLite3 ODBC Driver 0.99991 (x64)", _
+        "WERM 0.1.1 SQLite3 ODBC Driver 0.99991 (x64)"), "settings saved by an older package use this package's driver"
+    Equal "SQLite3 ODBC Driver", CurrentPackageDriver("SQLite3 ODBC Driver", "WERM 0.1.1 SQLite3 ODBC Driver 0.99991 (x64)"), _
+        "another driver stays as chosen"
+    Equal "WERM 0.1.0 SQLite3 ODBC Driver 0.99991 (x64)", CurrentPackageDriver("WERM 0.1.0 SQLite3 ODBC Driver 0.99991 (x64)", ""), "without a packaged driver the saved one stays"
+    Equal "", CurrentPackageDriver("", "WERM 0.1.1 SQLite3 ODBC Driver 0.99991 (x64)"), "a DSN setting gains no driver"
     Set loaded = LoadSettingsFile(mWorkDirectory & "\none.xml", fallback)
     Equal "Fallback DSN", loaded.OdbcDsn, "a missing file gives the fallback"
     f = FreeFile
