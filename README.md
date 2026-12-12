@@ -11,10 +11,21 @@ WERM is a Visual Basic 6 program, built into a native x64 executable with
 
 ## Install
 
-Releases are on the
-[releases page](https://github.com/Thewafflication/WERM/releases). Each one is
-a WPM package with its SQLite ODBC driver; the release notes give the install
-commands. WERM needs 64-bit Windows and 64-bit Microsoft Word.
+WERM needs 64-bit Windows and 64-bit Microsoft Word. Each
+[release](https://github.com/Thewafflication/WERM/releases) is a signed WPM
+package with its own SQLite ODBC driver. From an administrator prompt:
+
+```powershell
+Invoke-WebRequest https://github.com/Thewafflication/WERM/releases/latest/download/werm-release.public -OutFile werm-release.public
+wpm trust add werm-release.public
+wpm repo add https://github.com/Thewafflication/WERM/releases/latest/download
+wpm update
+wpm install werm
+```
+
+The first three commands are needed once; afterwards `wpm update` finds each new
+release. On its first start WERM offers to create its database, then asks for
+the maintenance password.
 
 Set up a workstation with
 [`docs/workstation-configuration.md`](docs/workstation-configuration.md) and

@@ -928,6 +928,18 @@ Private Sub TestSettingsPersistence()
         "another driver stays as chosen"
     Equal "WERM 0.1.0 SQLite3 ODBC Driver 0.99991 (x64)", CurrentPackageDriver("WERM 0.1.0 SQLite3 ODBC Driver 0.99991 (x64)", ""), "without a packaged driver the saved one stays"
     Equal "", CurrentPackageDriver("", "WERM 0.1.1 SQLite3 ODBC Driver 0.99991 (x64)"), "a DSN setting gains no driver"
+    Dim drivers As New Collection
+    Equal "", PickSqliteDriver(drivers), "no driver installed"
+    drivers.Add "SQL Server"
+    drivers.Add "SQLite3 ODBC Driver"
+    Equal "SQLite3 ODBC Driver", PickSqliteDriver(drivers), "another SQLite3 ODBC driver"
+    drivers.Add "WERM 0.1.1 SQLite3 ODBC Driver 0.99991 (x64)"
+    drivers.Add "WERM 0.1.10 SQLite3 ODBC Driver 0.99991 (x64)"
+    drivers.Add "WERM 0.1.2 SQLite3 ODBC Driver 0.99991 (x64)"
+    Equal "WERM 0.1.10 SQLite3 ODBC Driver 0.99991 (x64)", PickSqliteDriver(drivers), "the newest WERM package driver"
+    Check NeedsFirstRunSetup(mWorkDirectory & "\no-settings.xml", mWorkDirectory & "\no.db"), "first start: no settings, no database"
+    Check Not NeedsFirstRunSetup(path, mWorkDirectory & "\no.db"), "settings were saved before"
+    Check Not NeedsFirstRunSetup(mWorkDirectory & "\no-settings.xml", path), "the database exists"
     Set loaded = LoadSettingsFile(mWorkDirectory & "\none.xml", fallback)
     Equal "Fallback DSN", loaded.OdbcDsn, "a missing file gives the fallback"
     f = FreeFile

@@ -42,7 +42,43 @@ Public Function DefaultSettings() As CSettings
     If Len(Trim$(settings.DatabasePath)) = 0 Then
         settings.DatabasePath = Environ$("ProgramData") & "\WERM\werm.db"
     End If
+    If Len(Trim$(settings.OdbcDriverName)) = 0 And Len(Trim$(settings.OdbcDsn)) = 0 Then
+        On Error Resume Next
+        settings.OdbcDriverName = PickSqliteDriver(InstalledOdbcDrivers())
+        On Error GoTo 0
+    End If
     Set DefaultSettings = settings
+End Function
+
+' The SQLite ODBC driver to use when none is configured: a driver a WERM
+' package registered (the newest version), else another SQLite3 ODBC driver;
+' "" when none is installed.
+Public Function PickSqliteDriver(ByVal installed As Collection) As String
+    Dim name As Variant, best As String, bestVersion As Double, version As Double
+    For Each name In installed
+        If name Like "WERM #*.#*.#* SQLite3 ODBC Driver *" Then
+            version = VersionNumber(Split(CStr(name), " ")(1))
+            If Len(best) = 0 Or Not best Like "WERM *" Or version > bestVersion Then
+                best = CStr(name)
+                bestVersion = version
+            End If
+        ElseIf Len(best) = 0 And InStr(1, CStr(name), "SQLite3 ODBC Driver", vbTextCompare) > 0 Then
+            best = CStr(name)
+        End If
+    Next
+    PickSqliteDriver = best
+End Function
+
+Private Function VersionNumber(ByVal text As String) As Double
+    Dim parts() As String
+    parts = Split(Split(text, "-")(0), ".")
+    If UBound(parts) = 2 Then VersionNumber = CDbl(parts(0)) * 1000000# + CDbl(parts(1)) * 1000# + CDbl(parts(2))
+End Function
+
+' Whether WERM is being started for the first time: nothing is saved for this
+' user, and the database the settings name does not exist yet.
+Public Function NeedsFirstRunSetup(ByVal settingsFile As String, ByVal databasePath As String) As Boolean
+    NeedsFirstRunSetup = Not FileExists(settingsFile) And Not FileExists(FullPath(databasePath))
 End Function
 
 ' The settings file over the fallback; an unreadable or foreign file is an error.

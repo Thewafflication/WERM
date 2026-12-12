@@ -207,6 +207,8 @@ jobs:
             Copy-Item -LiteralPath $found.FullName -Destination (Join-Path $release $file.To)
           }
           ./tools/New-WpmReleaseIndex.ps1 -Directory $release -Tag $env:WERM_RELEASE_TAG
+          # The public key, so releases/latest/download/werm-release.public works.
+          Copy-Item -LiteralPath release_keys/werm-release.public -Destination $release
           Get-ChildItem $release | Format-Table Name, Length
 
       - name: Write the release notes
