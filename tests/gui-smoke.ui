@@ -1,15 +1,14 @@
-wait 300
+answer msgbox 1
+wait 1500
 get frmMain.lblStatus caption
-screenshot frmMain 1-print
+get frmMain.fraMaintenance visible
+screenshot frmMain 1-first-run
 ui frmMain.tabMain select database
 wait 200
 get frmMain.fraDatabase visible
 get frmMain.optDriverMode value
 get frmMain.optDsnMode value
 get frmMain.cboOdbcDriver enabled
-click frmMain.cmdCreateDatabase
-wait 1500
-get frmMain.lblStatus caption
 click frmMain.cmdTestDatabase
 wait 800
 get frmMain.lblStatus caption
@@ -54,4 +53,7 @@ click frmMain.cmdLock
 wait 200
 get frmMain.cmdSavePrice enabled
 get frmMain.lblStatus caption
+ui frmMain.tabMain select print
+wait 200
+screenshot frmMain 4-print
 close frmMain

@@ -9,9 +9,11 @@ param(
     [string] $OutputDirectory
 )
 
-# Drives WERM's real window with tests\gui-smoke.ui: creates a database, sets
-# and uses the maintenance password, saves a product, customer and price, loads
-# the audit history and locks again. Checks what the window reported and keeps
+# Drives WERM's real window with tests\gui-smoke.ui as a first start: accepts
+# the offer to create the database, sets and uses the maintenance password,
+# saves a product, customer and price, loads the audit history and locks again.
+# Then starts WERM a second time, which must use the saved settings without
+# asking again. Checks what the window reported and keeps
 # screenshots. Uses a temporary data source, database and settings folder;
 # nothing is printed. This supports TC-0026 but does not replace it: TC-0026 is
 # an operator's own run.
@@ -50,6 +52,13 @@ try {
         --ui-script (Join-Path $repositoryRoot 'tests\gui-smoke.ui') `
         --screenshots $OutputDirectory *>&1 | Out-File -LiteralPath $log -Encoding utf8
     $exitCode = $LASTEXITCODE
+    $settingsSaved = Test-Path -LiteralPath (Join-Path $work 'WERM\settings.xml') -PathType Leaf
+    # The second start: no question, the saved database.
+    $again = Join-Path $work 'again.ui'
+    Set-Content -LiteralPath $again -Encoding ascii -Value @(
+        'wait 1500', 'get frmMain.lblStatus caption', 'get frmMain.fraPrint visible', 'close frmMain')
+    $secondOutput = (& $Wfc run (Join-Path $repositoryRoot 'src\Werm.vbp') --gui --ui-script $again *>&1) -join "`n"
+    if ($LASTEXITCODE -ne 0) { $exitCode = $LASTEXITCODE }
 }
 finally {
     foreach ($name in $saved.Keys) { [Environment]::SetEnvironmentVariable($name, $saved[$name]) }
@@ -58,13 +67,21 @@ finally {
 }
 $output = Get-Content -Raw -LiteralPath $log
 Write-Host $output
+Write-Host "-- second start`n$secondOutput"
+if (-not $settingsSaved) {
+    throw 'The GUI smoke test failed: the first start did not save the settings.'
+}
+if (-not $secondOutput.Contains('frmMain.lblStatus.caption = Ready. Database:') -or
+    -not $secondOutput.Contains('frmMain.fraPrint.visible = True')) {
+    throw 'The GUI smoke test failed: the second start did not open on the saved database.'
+}
 $missing = @(@(
-    'Ready. Database:',
+    'Database ready. Last step: choose the maintenance password',
+    'frmMain.fraMaintenance.visible = True',
     'frmMain.fraDatabase.visible = True',
     'frmMain.optDriverMode.value = False',
     'frmMain.optDsnMode.value = True',
     'frmMain.cboOdbcDriver.enabled = False',
-    'Database creation/validation succeeded.',
     'Connection succeeded and the WERM schema is valid.',
     'Maintenance password initialized.',
     'Maintenance unlocked for Pat.',
@@ -80,7 +97,7 @@ if ($exitCode -ne 0 -or $missing.Count -gt 0) {
 }
 # The first page is painted in the form's color, not white (WFC before 0.9.10).
 Add-Type -AssemblyName System.Drawing
-$picture = [Drawing.Bitmap]::new((Join-Path $OutputDirectory 'frmMain-1-print.png'))
+$picture = [Drawing.Bitmap]::new((Join-Path $OutputDirectory 'frmMain-shown.png'))
 try {
     $color = $picture.GetPixel([int]($picture.Width * 0.7), [int]($picture.Height * 0.6))
 }

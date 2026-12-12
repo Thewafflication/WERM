@@ -27,9 +27,7 @@ End Function
 ' application), and %ProgramData%\WERM\werm.db when no database is named.
 Public Function DefaultSettings() As CSettings
     Dim settings As New CSettings, document As Object, node As Object, configPath As String, name As Variant
-    configPath = App.Path
-    If Right$(configPath, 1) <> "\" Then configPath = configPath & "\"
-    configPath = configPath & "Werm.config"
+    configPath = ProgramFolder() & "\Werm.config"
     If FileExists(configPath) Then
         Set document = NewXmlDocument()
         If document.Load(configPath) Then
@@ -42,7 +40,43 @@ Public Function DefaultSettings() As CSettings
     If Len(Trim$(settings.DatabasePath)) = 0 Then
         settings.DatabasePath = Environ$("ProgramData") & "\WERM\werm.db"
     End If
+    If Len(Trim$(settings.OdbcDriverName)) = 0 And Len(Trim$(settings.OdbcDsn)) = 0 Then
+        On Error Resume Next
+        settings.OdbcDriverName = PickSqliteDriver(InstalledOdbcDrivers())
+        On Error GoTo 0
+    End If
     Set DefaultSettings = settings
+End Function
+
+' The SQLite ODBC driver to use when none is configured: a driver a WERM
+' package registered (the newest version), else another SQLite3 ODBC driver;
+' "" when none is installed.
+Public Function PickSqliteDriver(ByVal installed As Collection) As String
+    Dim name As Variant, best As String, bestVersion As Double, version As Double
+    For Each name In installed
+        If name Like "WERM #*.#*.#* SQLite3 ODBC Driver *" Then
+            version = VersionNumber(Split(CStr(name), " ")(1))
+            If Len(best) = 0 Or Not best Like "WERM *" Or version > bestVersion Then
+                best = CStr(name)
+                bestVersion = version
+            End If
+        ElseIf Len(best) = 0 And InStr(1, CStr(name), "SQLite3 ODBC Driver", vbTextCompare) > 0 Then
+            best = CStr(name)
+        End If
+    Next
+    PickSqliteDriver = best
+End Function
+
+Private Function VersionNumber(ByVal text As String) As Double
+    Dim parts() As String
+    parts = Split(Split(text, "-")(0), ".")
+    If UBound(parts) = 2 Then VersionNumber = CDbl(parts(0)) * 1000000# + CDbl(parts(1)) * 1000# + CDbl(parts(2))
+End Function
+
+' Whether WERM is being started for the first time: nothing is saved for this
+' user, and the database the settings name does not exist yet.
+Public Function NeedsFirstRunSetup(ByVal settingsFile As String, ByVal databasePath As String) As Boolean
+    NeedsFirstRunSetup = Not FileExists(settingsFile) And Not FileExists(FullPath(databasePath))
 End Function
 
 ' The settings file over the fallback; an unreadable or foreign file is an error.
@@ -123,6 +157,29 @@ Public Function CurrentPackageDriver(ByVal savedName As String, ByVal packageNam
     If savedName Like PACKAGE_DRIVER And packageName Like PACKAGE_DRIVER Then CurrentPackageDriver = packageName
 End Function
 
+' Werm.exe /check <file>: writes what the program finds beside itself (its
+' folder, Werm.config, the migration, the default driver) to the file, one
+' "name=value" per line, and whether all of it is there ("ok=1"). The package
+' install test runs it on the installed program.
+Public Sub WriteSelfCheck(ByVal path As String)
+    Dim f As Integer, folder As String, migration As String, defaults As CSettings, ok As Boolean
+    folder = ProgramFolder()
+    migration = MigrationPath()
+    Set defaults = DefaultSettings()
+    ok = FileExists(folder & "\Werm.exe") And FileExists(folder & "\Werm.config") And FileExists(migration)
+    f = FreeFile
+    Open path For Output As #f
+    Print #f, "programFolder=" & folder
+    Print #f, "config=" & BooleanText(FileExists(folder & "\Werm.config"))
+    Print #f, "migration=" & migration
+    Print #f, "migrationFound=" & BooleanText(FileExists(migration))
+    Print #f, "defaultDriver=" & defaults.OdbcDriverName
+    Print #f, "defaultDatabase=" & defaults.DatabasePath
+    Print #f, "version=" & WERM_VERSION
+    Print #f, "ok=" & BooleanText(ok)
+    Close #f
+End Sub
+
 Private Sub ApplyOverride(ByVal settings As CSettings, ByVal propertyName As String, ByVal variable As String, _
                           ByVal overrides As Collection)
     Dim value As String
@@ -167,8 +224,7 @@ End Function
 ' source tree (src\ and tests\ sit beside the database\ folder).
 Public Function MigrationPath() As String
     Dim base As String, candidate As Variant
-    base = App.Path
-    If Right$(base, 1) <> "\" Then base = base & "\"
+    base = ProgramFolder() & "\"
     For Each candidate In Array("", "..\", "..\..\")
         MigrationPath = base & candidate & "database\migrations\0001-initial-schema.sql"
         If FileExists(MigrationPath) Then Exit Function

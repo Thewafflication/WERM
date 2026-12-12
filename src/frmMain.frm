@@ -693,13 +693,19 @@ Private Const cdlOFNFileMustExist As Long = &H1000
 Private Const cdlOFNPathMustExist As Long = &H800
 Private Const cdlOFNHideReadOnly As Long = &H4
 Private Const cdlCancel As Long = 32755
+Private Const cdlOFNOverwritePrompt As Long = &H2
 
 Private mServices As CServices
 Private mSession As CSession
+Private mFirstRunOffered As Boolean
 
 ' ----- Start-up and tabs -------------------------------------------------------
 
 Private Sub Form_Load()
+    If LCase$(Left$(Trim$(Command$), 6)) = "/check" Then
+        WriteSelfCheck Replace(Trim$(Mid$(Trim$(Command$), 7)), """", "")
+        End
+    End If
     Me.Caption = WERM_SHORT_NAME & " " & WERM_VERSION & " - Label Printing"
     tabMain.Tabs.Clear
     tabMain.Tabs.Add , "print", "Print label"
@@ -722,6 +728,82 @@ Private Sub Form_Load()
     End If
     LoadInstalledPrinters
     RefreshOdbcCatalog
+End Sub
+
+' The first start offers to set up the database once the window is shown.
+Private Sub Form_Activate()
+    If mFirstRunOffered Or mServices Is Nothing Then Exit Sub
+    mFirstRunOffered = True
+    If mServices.IsConfigured Then
+        If NeedsFirstRunSetup(mServices.SettingsFilePath, mServices.DatabasePath) Then SetUpDatabase
+    End If
+End Sub
+
+' First-time setup: create (or adopt) the database, save the settings, and
+' go on to the maintenance password. Cancel leaves it for the Database
+' configuration tab.
+Private Sub SetUpDatabase()
+    Dim answer As VbMsgBoxResult, path As String, settings As CSettings, services As New CServices
+    Dim name As Variant
+    For Each name In mServices.EnvironmentOverrides
+        If name = "WERM_DATABASE_PATH" Then
+            ' The variable decides the database: create it there or not at all.
+            answer = MsgBox("WERM keeps products, customers and prices in a database, and needs one to start." & vbCrLf & vbCrLf & _
+                "WERM_DATABASE_PATH names this database, which does not exist yet:" & vbCrLf & mServices.DatabasePath & vbCrLf & vbCrLf & _
+                "Create it?", vbOKCancel + vbQuestion, "Set up WERM")
+            If answer <> vbOK Then
+                SetStatus "The database is not set up yet: create it on the Database configuration tab."
+                Exit Sub
+            End If
+            path = mServices.DatabasePath
+            GoTo create
+        End If
+    Next
+    answer = MsgBox("WERM keeps products, customers and prices in a database, and needs one to start." & vbCrLf & vbCrLf & _
+        "Create a new database here?" & vbCrLf & mServices.DatabasePath & vbCrLf & vbCrLf & _
+        "Yes: create it there." & vbCrLf & _
+        "No: choose another file, new or an existing WERM database." & vbCrLf & _
+        "Cancel: set it up later on the Database configuration tab.", _
+        vbYesNoCancel + vbQuestion, "Set up WERM")
+    Select Case answer
+        Case vbYes
+            path = mServices.DatabasePath
+        Case vbNo
+            path = ShowFileDialog(mServices.DatabasePath, "SQLite databases|*.db;*.sqlite;*.sqlite3|All files|*.*", False, True)
+        Case Else
+            SetStatus "The database is not set up yet: create or choose one on the Database configuration tab."
+            Exit Sub
+    End Select
+    If Len(path) = 0 Then
+        SetStatus "The database is not set up yet: create or choose one on the Database configuration tab."
+        Exit Sub
+    End If
+create:
+    On Error GoTo failed
+    ' Create with the settings in effect; save only the user's own choices
+    ' (not values that WERM_* variables supply).
+    Set settings = mServices.Settings.Clone()
+    settings.DatabasePath = path
+    services.CreateFrom settings
+    services.DemandConfigured
+    services.InstallOrValidateDatabase
+    Set settings = LoadSettingsFile(mServices.SettingsFilePath, DefaultSettings())
+    settings.DatabasePath = path
+    SaveSettingsFile mServices.SettingsFilePath, settings
+    ApplySavedSettings
+    If mServices.Authorizer.IsCredentialConfigured Then
+        SetStatus "Ready. Database: " & mServices.DatabasePath
+    Else
+        Set tabMain.SelectedItem = tabMain.Tabs("maintenance")
+        ShowPage 3
+        txtMaintenancePassword.SetFocus
+        SetStatus "Database ready. Last step: choose the maintenance password (15 characters or more), type it in " & _
+            "Password and First-time confirmation, and click Initialize password."
+    End If
+    Exit Sub
+failed:
+    ReportError
+    lblStatus.Caption = lblStatus.Caption & " Choose another place on the Database configuration tab."
 End Sub
 
 Private Sub tabMain_Click()
@@ -779,7 +861,7 @@ End Function
 
 Private Sub cmdBrowseDatabase_Click()
     Dim selected As String
-    selected = ShowOpenDialog(txtDatabasePath.Text, "SQLite databases|*.db;*.sqlite;*.sqlite3|All files|*.*", False)
+    selected = ShowFileDialog(txtDatabasePath.Text, "SQLite databases|*.db;*.sqlite;*.sqlite3|All files|*.*", False, False)
     If Len(selected) > 0 Then txtDatabasePath.Text = selected
 End Sub
 
@@ -847,6 +929,16 @@ End Sub
 Private Sub cmdSaveSettings_Click()
     On Error GoTo failed
     SaveUserSettings ReadConfigurationForm()
+    ApplySavedSettings
+    mServices.DemandConfigured
+    SetStatus "Database settings saved and applied."
+    Exit Sub
+failed:
+    ReportError
+End Sub
+
+' Reloads the services from the saved settings; an open session ends.
+Private Sub ApplySavedSettings()
     If Not mServices.Authorizer Is Nothing Then mServices.Authorizer.EndSession mSession
     Set mSession = Nothing
     SetMaintenanceWritesEnabled False
@@ -854,11 +946,6 @@ Private Sub cmdSaveSettings_Click()
     mServices.CreateFromUserSettings
     LoadConfigurationForm
     txtTemplatePath.Text = mServices.DefaultTemplatePath
-    mServices.DemandConfigured
-    SetStatus "Database settings saved and applied."
-    Exit Sub
-failed:
-    ReportError
 End Sub
 
 ' ----- Printing ----------------------------------------------------------------
@@ -883,12 +970,14 @@ Private Sub cmdBrowseTemplate_Click()
 End Sub
 
 Private Function SelectWordTemplate(ByVal currentPath As String) As String
-    SelectWordTemplate = ShowOpenDialog(currentPath, _
-        "Word templates and documents|*.dotx;*.dotm;*.docx;*.docm|All files|*.*", True)
+    SelectWordTemplate = ShowFileDialog(currentPath, _
+        "Word templates and documents|*.dotx;*.dotm;*.docx;*.docm|All files|*.*", True, False)
 End Function
 
-' The chosen file, or "" when the dialog was cancelled.
-Private Function ShowOpenDialog(ByVal currentPath As String, ByVal filter As String, ByVal mustExist As Boolean) As String
+' The chosen file, or "" when the dialog was cancelled. A Save dialog
+' (asSave) lets the user name a new file as well as pick an existing one.
+Private Function ShowFileDialog(ByVal currentPath As String, ByVal filter As String, ByVal mustExist As Boolean, _
+                                ByVal asSave As Boolean) As String
     Dim directory As String
     On Error GoTo cancelled
     dlgFile.CancelError = True
@@ -899,12 +988,18 @@ Private Function ShowOpenDialog(ByVal currentPath As String, ByVal filter As Str
         If DirectoryExists(directory) Then dlgFile.InitDir = directory
     End If
     dlgFile.Flags = cdlOFNHideReadOnly Or cdlOFNPathMustExist Or IIf(mustExist, cdlOFNFileMustExist, 0)
-    dlgFile.ShowOpen
-    ShowOpenDialog = dlgFile.FileName
+    If asSave Then
+        dlgFile.DialogTitle = "Choose the WERM database"
+        dlgFile.ShowSave
+    Else
+        dlgFile.DialogTitle = ""
+        dlgFile.ShowOpen
+    End If
+    ShowFileDialog = dlgFile.FileName
     Exit Function
 cancelled:
     If Err.Number <> cdlCancel Then SetStatus "Error: " & Err.Description
-    ShowOpenDialog = ""
+    ShowFileDialog = ""
 End Function
 
 Private Sub cmdPrintLabel_Click()

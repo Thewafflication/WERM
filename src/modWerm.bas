@@ -29,6 +29,7 @@ Private Type SYSTEMTIME
 End Type
 
 Private Declare Sub GetSystemTime Lib "kernel32" (lpSystemTime As SYSTEMTIME)
+Private Declare Function GetModuleFileName Lib "kernel32" Alias "GetModuleFileNameA" (ByVal hModule As Long, ByVal lpFileName As String, ByVal nSize As Long) As Long
 Private Declare Function BCryptGenRandom Lib "bcrypt.dll" (ByVal hAlgorithm As Long, pbBuffer As Byte, ByVal cbBuffer As Long, ByVal dwFlags As Long) As Long
 
 Private Const BCRYPT_USE_SYSTEM_PREFERRED_RNG As Long = 2
@@ -385,6 +386,23 @@ Public Function FileNameOf(ByVal path As String) As String
 End Function
 
 ' Path.GetFullPath for the absolute and relative paths an operator types.
+' The folder of the WERM program, where Werm.config and database\migrations
+' are. A program built with WFC 0.9.14 runs from a temporary folder, which is
+' what App.Path then reports, so the folder of the running executable is used;
+' under `wfc run` the executable is wfc itself, and App.Path is right.
+Public Function ProgramFolder() As String
+    Dim buffer As String, length As Long, executable As String
+    buffer = String$(1024, vbNullChar)
+    length = GetModuleFileName(0, buffer, 1024)
+    If length > 0 Then executable = Left$(buffer, length)
+    If Len(executable) > 0 And Not LCase$(FileNameOf(executable)) Like "wfc*.exe" Then
+        ProgramFolder = ParentDirectory(executable)
+    Else
+        ProgramFolder = App.Path
+    End If
+    If Right$(ProgramFolder, 1) = "\" Then ProgramFolder = Left$(ProgramFolder, Len(ProgramFolder) - 1)
+End Function
+
 Public Function FullPath(ByVal path As String) As String
     path = Trim$(Replace(path, "/", "\"))
     If Len(path) = 0 Then Exit Function

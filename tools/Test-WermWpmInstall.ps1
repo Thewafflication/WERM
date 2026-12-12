@@ -115,6 +115,17 @@ try {
         throw "WERM_HOME is $registeredHome instead of $expectedHome."
     }
 
+    # The installed program finds its configuration and migration beside it.
+    $checkPath = Join-Path $resultDirectory 'self-check.txt'
+    $check = Start-Process -FilePath (Join-Path $installDirectory 'Werm.exe') `
+        -ArgumentList '/check', "`"$checkPath`"" -WindowStyle Hidden -PassThru -Wait
+    $selfCheck = if (Test-Path -LiteralPath $checkPath) { Get-Content -Raw -LiteralPath $checkPath } else { '' }
+    Write-Host "Self-check of the installed program:`n$selfCheck"
+    if ($selfCheck -notmatch '(?m)^ok=1\s*$' -or
+        $selfCheck -notmatch ('(?m)^defaultDriver=WERM ' + [regex]::Escape($Version) + ' SQLite3 ODBC Driver')) {
+        throw "The installed program does not find its configuration and migration (exit $($check.ExitCode))."
+    }
+
     $wermProcess = Start-Process -FilePath (Join-Path $installDirectory 'Werm.exe') `
         -WindowStyle Hidden -PassThru
     try {
