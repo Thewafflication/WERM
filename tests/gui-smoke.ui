@@ -1,4 +1,4 @@
-answer msgbox 6
+answer msgbox 1
 wait 1500
 get frmMain.lblStatus caption
 get frmMain.fraMaintenance visible

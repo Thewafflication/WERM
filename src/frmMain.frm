@@ -702,6 +702,10 @@ Private mFirstRunOffered As Boolean
 ' ----- Start-up and tabs -------------------------------------------------------
 
 Private Sub Form_Load()
+    If LCase$(Left$(Trim$(Command$), 6)) = "/check" Then
+        WriteSelfCheck Replace(Trim$(Mid$(Trim$(Command$), 7)), """", "")
+        End
+    End If
     Me.Caption = WERM_SHORT_NAME & " " & WERM_VERSION & " - Label Printing"
     tabMain.Tabs.Clear
     tabMain.Tabs.Add , "print", "Print label"
@@ -728,7 +732,7 @@ End Sub
 
 ' The first start offers to set up the database once the window is shown.
 Private Sub Form_Activate()
-    If mFirstRunOffered Then Exit Sub
+    If mFirstRunOffered Or mServices Is Nothing Then Exit Sub
     mFirstRunOffered = True
     If mServices.IsConfigured Then
         If NeedsFirstRunSetup(mServices.SettingsFilePath, mServices.DatabasePath) Then SetUpDatabase
@@ -740,6 +744,21 @@ End Sub
 ' configuration tab.
 Private Sub SetUpDatabase()
     Dim answer As VbMsgBoxResult, path As String, settings As CSettings, services As New CServices
+    Dim name As Variant
+    For Each name In mServices.EnvironmentOverrides
+        If name = "WERM_DATABASE_PATH" Then
+            ' The variable decides the database: create it there or not at all.
+            answer = MsgBox("WERM keeps products, customers and prices in a database, and needs one to start." & vbCrLf & vbCrLf & _
+                "WERM_DATABASE_PATH names this database, which does not exist yet:" & vbCrLf & mServices.DatabasePath & vbCrLf & vbCrLf & _
+                "Create it?", vbOKCancel + vbQuestion, "Set up WERM")
+            If answer <> vbOK Then
+                SetStatus "The database is not set up yet: create it on the Database configuration tab."
+                Exit Sub
+            End If
+            path = mServices.DatabasePath
+            GoTo create
+        End If
+    Next
     answer = MsgBox("WERM keeps products, customers and prices in a database, and needs one to start." & vbCrLf & vbCrLf & _
         "Create a new database here?" & vbCrLf & mServices.DatabasePath & vbCrLf & vbCrLf & _
         "Yes: create it there." & vbCrLf & _
@@ -759,13 +778,18 @@ Private Sub SetUpDatabase()
         SetStatus "The database is not set up yet: create or choose one on the Database configuration tab."
         Exit Sub
     End If
+create:
     On Error GoTo failed
+    ' Create with the settings in effect; save only the user's own choices
+    ' (not values that WERM_* variables supply).
     Set settings = mServices.Settings.Clone()
     settings.DatabasePath = path
     services.CreateFrom settings
     services.DemandConfigured
     services.InstallOrValidateDatabase
-    SaveUserSettings settings
+    Set settings = LoadSettingsFile(mServices.SettingsFilePath, DefaultSettings())
+    settings.DatabasePath = path
+    SaveSettingsFile mServices.SettingsFilePath, settings
     ApplySavedSettings
     If mServices.Authorizer.IsCredentialConfigured Then
         SetStatus "Ready. Database: " & mServices.DatabasePath
