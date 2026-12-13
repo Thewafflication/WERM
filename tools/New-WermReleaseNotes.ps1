@@ -83,7 +83,7 @@ $lines += @(
     '',
     '**Product search and label template**',
     '',
-    'On the Print label page, Search... finds active products by PLU or description. The package includes `docs/examples/werm-59x190-test-label.docx`, a tagged example for nominal 59 x 190 mm stock; inspect the layout and stock before production use.'
+    'On the Print label page, Search... finds active products by PLU or description. The package includes tagged sample Word templates for DYMO 30384 (59 x 190.5 mm), 30256 (58.7 x 101.6 mm), 30252 (28.6 x 88.9 mm), and 30334 (31.8 x 57.2 mm) stock. These are test examples; inspect the layout, printer settings, and actual stock before production use.'
 )
 $lines += @('', "Built and tested by GitHub Actions from $SourceRevision. Results are in ``werm-$Version-test-report.md``.")
 New-Item -ItemType Directory -Force -Path (Split-Path -Parent ([IO.Path]::GetFullPath($OutputPath))) | Out-Null

@@ -26,9 +26,10 @@ customer, and price Save buttons require an initialized password and
 authenticated operator session. Product audit history is read-only in the
 Product area.
 
-The package includes `docs/examples/werm-59x190-test-label.docx`, an example
-Word template for nominal 59 x 190 mm stock. Review the template and stock
-before printing.
+The package includes tagged Word examples under `docs/examples/` for nominal
+DYMO LabelWriter 30384, 30256, 30252, and 30334 stock sizes. These are test
+layouts, not approved production labels. Review each layout and driver setting
+against the actual printer and stock before printing.
 
 Managed deployments may set the documented `WERM_*` environment variables;
 they take precedence over the screen's per-user settings and are identified on

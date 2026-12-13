@@ -1,4 +1,5 @@
 VERSION 5.00
+Object = "{831FDD16-0C5C-11D2-A9FC-0000F8754DA1}#2.0#0"; "MSCOMCTL.OCX"
 Object = "{F9043C88-F6F2-101A-A3C9-08002B2F49FB}#1.2#0"; "comdlg32.ocx"
 Begin VB.Form frmMain
    Caption         =   "WERM - Label Printing"
@@ -7,38 +8,6 @@ Begin VB.Form frmMain
    ClientTop       =   405
    ClientWidth     =   15780
    StartUpPosition =   2  'CenterScreen
-   Begin VB.Frame fraNavigation
-      Caption         =   ""
-      BorderStyle     =   0
-      Height          =   480
-      Left            =   240
-      Top             =   120
-      Width           =   15300
-      Begin VB.OptionButton optPagePrint
-         Caption         =   "Print label"
-         Value           =   -1
-         Height          =   315
-         Left            =   120
-         Top             =   45
-         Width           =   1695
-      End
-      Begin VB.OptionButton optPageDatabase
-         Caption         =   "Database configuration"
-         Value           =   0
-         Height          =   315
-         Left            =   1900
-         Top             =   45
-         Width           =   2400
-      End
-      Begin VB.OptionButton optPageMaintenance
-         Caption         =   "Maintenance"
-         Value           =   0
-         Height          =   315
-         Left            =   4390
-         Top             =   45
-         Width           =   1800
-      End
-   End
    Begin VB.Frame fraPrint
       BackColor       =   &H8000000F&
       Caption         =   ""
@@ -704,6 +673,12 @@ Begin VB.Form frmMain
          End
       End
    End
+   Begin MSComctlLib.TabStrip tabMain
+      Height          =   10800
+      Left            =   120
+      Top             =   120
+      Width           =   15540
+   End
    Begin VB.Label lblStatus
       Caption         =   ""
       BorderStyle     =   1
@@ -739,7 +714,7 @@ Private mServices As CServices
 Private mSession As CSession
 Private mFirstRunOffered As Boolean
 
-' ----- Start-up and tabs -------------------------------------------------------
+' ----- Start-up and tabs ------------------------------------------------------
 
 Private Sub Form_Load()
     Me.Icon = LoadPicture(App.Path & "\Werm.ico")
@@ -748,10 +723,15 @@ Private Sub Form_Load()
         End
     End If
     Me.Caption = WERM_SHORT_NAME & " " & WERM_VERSION & " - Label Printing"
+    tabMain.Tabs.Clear
+    tabMain.Tabs.Add , "print", "Print label"
+    tabMain.Tabs.Add , "database", "Database configuration"
+    tabMain.Tabs.Add , "maintenance", "Maintenance"
+    Set tabMain.SelectedItem = tabMain.Tabs("print")
+    ' A TabStrip is not a container: the pages are frames kept above it.
     fraPrint.ZOrder 0
     fraDatabase.ZOrder 0
     fraMaintenance.ZOrder 0
-    optPagePrint.Value = True
     ShowPage 1
 
     Set mServices = New CServices
@@ -802,7 +782,7 @@ Private Sub ShowFirstRunSetup()
     If completed Then
         On Error GoTo failed
         ApplySavedSettings
-        optPagePrint.Value = True
+        Set tabMain.SelectedItem = tabMain.Tabs("print")
         ShowPage 1
         If passwordInitialized Then
             SetStatus "Maintenance password initialized. Ready. Database: " & mServices.DatabasePath
@@ -835,16 +815,10 @@ Private Sub HideMaintenancePasswords()
     txtConfirmPassword.PasswordChar = "*"
 End Sub
 
-Private Sub optPagePrint_Click()
-    ShowPage 1
-End Sub
-
-Private Sub optPageDatabase_Click()
-    ShowPage 2
-End Sub
-
-Private Sub optPageMaintenance_Click()
-    ShowPage 3
+Private Sub tabMain_Click()
+    If Not tabMain.SelectedItem Is Nothing Then
+        ShowPage tabMain.SelectedItem.Index
+    End If
 End Sub
 
 Private Sub ShowPage(ByVal index As Long)

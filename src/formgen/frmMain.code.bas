@@ -13,7 +13,7 @@ Private mServices As CServices
 Private mSession As CSession
 Private mFirstRunOffered As Boolean
 
-' ----- Start-up and tabs -------------------------------------------------------
+' ----- Start-up and tabs ------------------------------------------------------
 
 Private Sub Form_Load()
     Me.Icon = LoadPicture(App.Path & "\Werm.ico")
@@ -22,10 +22,15 @@ Private Sub Form_Load()
         End
     End If
     Me.Caption = WERM_SHORT_NAME & " " & WERM_VERSION & " - Label Printing"
+    tabMain.Tabs.Clear
+    tabMain.Tabs.Add , "print", "Print label"
+    tabMain.Tabs.Add , "database", "Database configuration"
+    tabMain.Tabs.Add , "maintenance", "Maintenance"
+    Set tabMain.SelectedItem = tabMain.Tabs("print")
+    ' A TabStrip is not a container: the pages are frames kept above it.
     fraPrint.ZOrder 0
     fraDatabase.ZOrder 0
     fraMaintenance.ZOrder 0
-    optPagePrint.Value = True
     ShowPage 1
 
     Set mServices = New CServices
@@ -76,7 +81,7 @@ Private Sub ShowFirstRunSetup()
     If completed Then
         On Error GoTo failed
         ApplySavedSettings
-        optPagePrint.Value = True
+        Set tabMain.SelectedItem = tabMain.Tabs("print")
         ShowPage 1
         If passwordInitialized Then
             SetStatus "Maintenance password initialized. Ready. Database: " & mServices.DatabasePath
@@ -109,16 +114,10 @@ Private Sub HideMaintenancePasswords()
     txtConfirmPassword.PasswordChar = "*"
 End Sub
 
-Private Sub optPagePrint_Click()
-    ShowPage 1
-End Sub
-
-Private Sub optPageDatabase_Click()
-    ShowPage 2
-End Sub
-
-Private Sub optPageMaintenance_Click()
-    ShowPage 3
+Private Sub tabMain_Click()
+    If Not tabMain.SelectedItem Is Nothing Then
+        ShowPage tabMain.SelectedItem.Index
+    End If
 End Sub
 
 Private Sub ShowPage(ByVal index As Long)

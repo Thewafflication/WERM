@@ -4,10 +4,10 @@ set frmSetup.txtSetupPassword PhysicalPrintTest2026
 set frmSetup.txtSetupConfirmPassword PhysicalPrintTest2026
 click frmSetup.cmdSetupFinish
 wait 2500
-click frmMain.optPageDatabase
+ui frmMain.tabMain select database
 click frmMain.cmdTestDatabase
 wait 800
-click frmMain.optPageMaintenance
+ui frmMain.tabMain select maintenance
 set frmMain.txtOperator PhysicalPrintTest
 set frmMain.txtMaintenancePassword PhysicalPrintTest2026
 click frmMain.cmdUnlock
@@ -29,7 +29,7 @@ set frmMain.txtPriceBasis per lb
 click frmMain.cmdSavePrice
 wait 500
 click frmMain.cmdLock
-click frmMain.optPagePrint
+ui frmMain.tabMain select print
 click frmMain.cmdSearchPlu
 set frmProductSearch.txtProductSearch 005901
 click frmProductSearch.cmdSearch

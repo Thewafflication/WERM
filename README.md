@@ -30,8 +30,10 @@ The installer adds a WERM shortcut to the all-users Start Menu and removes it
 when the package is uninstalled.
 
 On the **Print label** page, search active products by PLU or description.
-The [59 x 190 mm example template](docs/examples/werm-59x190-test-label.docx)
-is included for review and test printing.
+Tagged Word examples for several common DYMO LabelWriter sizes are included in
+[`docs/examples/`](docs/examples/); review the
+[template contract](docs/word-template-contract.md) and test each layout with
+the actual printer and stock before production use.
 
 Set up a workstation with
 [`docs/workstation-configuration.md`](docs/workstation-configuration.md) and
@@ -45,7 +47,7 @@ author label templates against
 .\tools\Build-Werm.ps1                           # out\bin\x64\Werm.exe
 .\tools\Run-WermTests.ps1 -Interpret             # the controlled tests
 .\tools\Test-WermGui.ps1                         # drives the real window
-.\tools\Build-WpmPackage.ps1 -Version 0.1.4-dev  # out\packages
+.\tools\Build-WpmPackage.ps1 -Version 0.1.5-dev  # out\packages
 ```
 
 The scripts download the pinned WFC release into `out\tools`; pass `-Wfc` to

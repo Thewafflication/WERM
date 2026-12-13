@@ -227,6 +227,7 @@ jobs:
           }
           Copy-Item -LiteralPath $manual[0].FullName `
             -Destination (Join-Path $release "werm-$env:WERM_BASE_VERSION-manual-results.json")
+          Copy-Item -Path 'docs/examples/*.docx' -Destination $release
           Add-Type -AssemblyName System.IO.Compression.FileSystem
           $zip = [IO.Compression.ZipFile]::OpenRead(
             (Resolve-Path (Join-Path $release "werm-x64-$env:WERM_VERSION.zip")).Path)

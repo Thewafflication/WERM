@@ -40,6 +40,8 @@
   release.
 - [Test-WermTraceability.ps1](Test-WermTraceability.ps1) rejects missing,
   duplicate, or inconsistent requirement, test, and result relationships.
+- [New-WermDymoTemplates.py](New-WermDymoTemplates.py) generates the tagged
+  DYMO-size Word example templates from the existing 59 x 190 mm sample.
 - [New-WermTestReport.ps1](New-WermTestReport.ps1) combines the compiled and
   interpreted XML, integration results, package digest, and manual statuses into
   Markdown and JSON.

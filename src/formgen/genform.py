@@ -160,18 +160,14 @@ maintenance_page = frame("fraMaintenance", "", 240, 600, PAGE_W, PAGE_H, [
 ], border=0)
 
 children = [
-    lambda d: ctl("VB.Frame", "fraNavigation", d, 240, 120, PAGE_W, 480, Caption="", BorderStyle=0,
-                  children=[
-                      option("optPagePrint", "Print label", 120, 45, 1695, -1),
-                      option("optPageDatabase", "Database configuration", 1900, 45, 2400),
-                      option("optPageMaintenance", "Maintenance", 4390, 45, 1800),
-                  ]),
     print_page, db_page, maintenance_page,
+    lambda d: ctl("MSComctlLib.TabStrip", "tabMain", d, 120, 120, 15540, 10800),
     lambda d: ctl("VB.Label", "lblStatus", d, 120, 11040, 15540, 315, Caption="", BorderStyle=1),
     lambda d: ctl("MSComDlg.CommonDialog", "dlgFile", d, 14880, 11400, 735, 735),
 ]
 
 out.append("VERSION 5.00")
+out.append('Object = "{831FDD16-0C5C-11D2-A9FC-0000F8754DA1}#2.0#0"; "MSCOMCTL.OCX"')
 out.append('Object = "{F9043C88-F6F2-101A-A3C9-08002B2F49FB}#1.2#0"; "comdlg32.ocx"')
 out.append("Begin VB.Form frmMain")
 for k, v in [("Caption", '"WERM - Label Printing"'), ("ClientHeight", 11520), ("ClientLeft", 60),

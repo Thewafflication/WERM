@@ -95,6 +95,9 @@ try {
         'tools\Install-SqliteOdbcDriver.ps1',
         'tools\Set-WermStartMenuShortcut.ps1',
         'docs\examples\werm-59x190-test-label.docx',
+        'docs\examples\werm-dymo-30256-shipping-test-label.docx',
+        'docs\examples\werm-dymo-30252-address-test-label.docx',
+        'docs\examples\werm-dymo-30334-multipurpose-test-label.docx',
         'README.md')
     foreach ($relativePath in $requiredFiles) {
         $installedPath = Join-Path $installDirectory $relativePath

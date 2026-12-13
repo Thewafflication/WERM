@@ -37,14 +37,22 @@ control.
 6. Run the controlled physical-print test after any layout, Word, driver,
    printer, or stock change.
 
-## Example 59 x 190 mm test label
+## DYMO LabelWriter test examples
 
-The [DYMO LabelWriter 450 example template](examples/werm-59x190-test-label.docx)
-contains all nine required tags and is marked for test use. Its page size is
-58.76 x 190.50 mm, matching the printer driver's 30384 PC Postage 2-Part form
-for nominal 59 x 190 mm stock. Use synthetic records and verify the loaded
-stock before printing; this layout is an example, not a production-approved
-label.
+The examples in [`examples/`](examples/) contain all nine required tags and are
+marked for test use:
+
+| File | Nominal stock | Layout |
+| --- | --- | --- |
+| [werm-59x190-test-label.docx](examples/werm-59x190-test-label.docx) | DYMO 30384, 58.8 x 190.5 mm (2-5/16 x 7-1/2 in) | Existing tall label |
+| [werm-dymo-30256-shipping-test-label.docx](examples/werm-dymo-30256-shipping-test-label.docx) | DYMO 30256, 58.7 x 101.6 mm (2-5/16 x 4 in) | Shipping |
+| [werm-dymo-30252-address-test-label.docx](examples/werm-dymo-30252-address-test-label.docx) | DYMO 30252, 28.6 x 88.9 mm (1-1/8 x 3-1/2 in) | Address |
+| [werm-dymo-30334-multipurpose-test-label.docx](examples/werm-dymo-30334-multipurpose-test-label.docx) | DYMO 30334, 31.8 x 57.2 mm (1-1/4 x 2-1/4 in) | Multi-purpose |
+
+These are sample layouts, not production-approved labels. Long descriptions or
+ingredient statements may overflow the smaller stocks. Use synthetic records,
+verify the selected paper form and loaded stock, and complete a physical print
+inspection before production use.
 
 WERM creates no PDF, adds no barcode, does not save the populated working
 document, and does not modify the source template during normal printing.

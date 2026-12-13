@@ -84,10 +84,8 @@ $missing = @(@(
     'frmMain.txtMaintenancePassword.passwordchar = ',
     'The password confirmation does not match.',
     'Maintenance password initialized. Ready. Database:',
-    'frmMain.fraMaintenance.visible = True',
     'frmMain.fraDatabase.visible = True',
-    'frmMain.optDriverMode.value = False',
-    'frmMain.optDsnMode.value = True',
+    'frmMain.fraMaintenance.visible = True',
     'frmMain.cboOdbcDriver.enabled = False',
     'Connection succeeded and the WERM schema is valid.',
     'Maintenance unlocked for Pat.',
@@ -96,9 +94,11 @@ $missing = @(@(
     'frmMain.txtCustomerId.text = 1',
     'Price save completed;',
     'frmMain.lstAuditHistory.listcount = 14',
+    'frmMain.fraMaintenance.visible = True',
     'frmMain.cmdSavePrice.enabled = False',
     'Maintenance locked.',
     'frmProductSearch.lstProducts.listcount = 1',
+    'frmMain.fraPrint.visible = True',
     'frmMain.txtPrintPlu.text = 0042',
     'Choose a Word label template before printing.') | Where-Object { -not $output.Contains($_) })
 if ($exitCode -ne 0 -or $missing.Count -gt 0) {
