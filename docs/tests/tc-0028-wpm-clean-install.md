@@ -40,16 +40,18 @@ identities. Start from a snapshot or an equivalent clean state.
 
 1. Verify the package digest and inspect WPM metadata/source revision.
 2. Install the candidate using WPM and record command, output, timestamps, exit
-   status, installed files, and `WERM_HOME`.
+   status, installed files, the Start Menu shortcut, and `WERM_HOME`.
 3. Confirm `Werm.exe`, `Werm.config`, migration, ODBC driver, WSH
-   installer, PowerShell worker, README, and operating instructions are present.
+   installer, PowerShell workers, README, and operating instructions are
+   present. Confirm the WERM shortcut targets the installed executable and
+   uses its embedded icon.
 4. Launch WERM hidden for three seconds and confirm it remains alive without an
    unhandled startup exception. Database behavior is proven independently by
    `TC-0025`; physical and interactive behavior remains under `TC-0026` and
    `TC-0027`.
-5. Remove WERM using WPM and confirm the versioned directory and matching
-   `WERM_HOME` value are removed without deleting the external database or
-   template.
+5. Remove WERM using WPM and confirm the versioned directory, WERM shortcut,
+   and matching `WERM_HOME` value are removed without deleting the external
+   database or template.
 
 ## Expected results and pass criteria
 

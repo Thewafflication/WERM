@@ -31,6 +31,9 @@ $repositoryRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
 $resolvedPackage = [IO.Path]::GetFullPath($PackagePath)
 $retainedArchiveName = [IO.Path]::GetFileNameWithoutExtension($resolvedPackage)
 $installDirectory = Join-Path $env:ProgramFiles "WERM\$Version\$Architecture"
+$programsDirectory = [Environment]::GetFolderPath(
+    [Environment+SpecialFolder]::CommonPrograms)
+$shortcutPath = Join-Path (Join-Path $programsDirectory 'WERM') 'WERM.lnk'
 $expectedHome = $installDirectory
 $resultDirectory = if ([IO.Path]::IsPathRooted($OutputDirectory)) {
     Join-Path ([IO.Path]::GetFullPath($OutputDirectory)) $Architecture
@@ -56,6 +59,9 @@ if (-not $principal.IsInRole(
 if (Test-Path -LiteralPath $installDirectory) {
     throw "TC-0028 requires a clean WERM destination: $installDirectory"
 }
+if (Test-Path -LiteralPath $shortcutPath) {
+    throw "TC-0028 requires a clean WERM Start Menu shortcut: $shortcutPath"
+}
 New-Item -ItemType Directory -Force -Path $resultDirectory, $sentinelDirectory |
     Out-Null
 Set-Content -LiteralPath $sentinelPath -Value 'TC-0028 external state' `
@@ -79,6 +85,7 @@ try {
 
     $requiredFiles = @(
         'Werm.exe',
+        'Werm.ico',
         'Werm.config',
         'database\migrations\0001-initial-schema.sql',
         'drivers\sqlite3odbc.dll',
@@ -86,6 +93,7 @@ try {
         'tools\install-werm-database.wsh',
         'tools\Install-WermDatabase.ps1',
         'tools\Install-SqliteOdbcDriver.ps1',
+        'tools\Set-WermStartMenuShortcut.ps1',
         'docs\examples\werm-59x190-test-label.docx',
         'README.md')
     foreach ($relativePath in $requiredFiles) {
@@ -93,6 +101,22 @@ try {
         if (-not (Test-Path -LiteralPath $installedPath -PathType Leaf)) {
             throw "Installed WPM payload is incomplete: $installedPath"
         }
+    }
+
+    $shell = New-Object -ComObject WScript.Shell
+    $shortcut = $shell.CreateShortcut($shortcutPath)
+    $expectedShortcutTarget = Join-Path $installDirectory 'Werm.exe'
+    if (-not [string]::Equals(
+            [IO.Path]::GetFullPath($shortcut.TargetPath),
+            [IO.Path]::GetFullPath($expectedShortcutTarget),
+            [StringComparison]::OrdinalIgnoreCase)) {
+        throw "The WERM Start Menu shortcut does not target $expectedShortcutTarget."
+    }
+    if (-not [string]::Equals(
+            [IO.Path]::GetFullPath(($shortcut.IconLocation -split ',')[0]),
+            [IO.Path]::GetFullPath($expectedShortcutTarget),
+            [StringComparison]::OrdinalIgnoreCase)) {
+        throw 'The WERM Start Menu shortcut does not use the executable icon.'
     }
 
     $registrationScript = Join-Path $installDirectory `
@@ -154,6 +178,9 @@ try {
 
     if (Test-Path -LiteralPath $installDirectory) {
         throw 'WPM removal left the versioned WERM directory behind.'
+    }
+    if (Test-Path -LiteralPath $shortcutPath) {
+        throw 'WPM removal left the WERM Start Menu shortcut behind.'
     }
     if (-not (Test-Path -LiteralPath $sentinelPath -PathType Leaf)) {
         throw 'WPM removal deleted external test state.'

@@ -10,6 +10,8 @@
   0.99991 and SQLite 3.43.2 sources for x86 or x64 with verified inputs.
 - [Install-SqliteOdbcDriver.ps1](Install-SqliteOdbcDriver.ps1) installs,
   verifies, or removes the versioned architecture-specific driver registration.
+- [Set-WermStartMenuShortcut.ps1](Set-WermStartMenuShortcut.ps1) creates or
+  removes the all-users WERM Start Menu shortcut for the installed executable.
 - [Test-WermSqliteOdbc.ps1](Test-WermSqliteOdbc.ps1) executes controlled real
   ODBC and Waughtal Shell integration states on a disposable runner.
 - [Test-WermWpmInstall.ps1](Test-WermWpmInstall.ps1) proves WPM install,

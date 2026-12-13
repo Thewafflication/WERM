@@ -1,6 +1,6 @@
 # Workstation Configuration
 
-WERM 0.1.3 requires 64-bit Windows, 64-bit Microsoft Word desktop, and an
+WERM 0.1.4 requires 64-bit Windows, 64-bit Microsoft Word desktop, and an
 installed Windows label-printer driver. WERM is a native x64 program built
 with WFC; it needs no other runtime. The WPM package installs its pinned
 SQLite ODBC 0.99991 runtime (x64). Mixed-bitness components cannot
@@ -16,7 +16,8 @@ Before starting WERM:
 1. Install Microsoft Word desktop and confirm it can open the reviewed label
    template and print a test page to the label printer.
 2. Install the WERM WPM package as an administrator. It registers the matching
-   versioned SQLite ODBC driver. An approved DSN may be configured instead.
+   versioned SQLite ODBC driver and creates an all-users Start Menu shortcut.
+   An approved DSN may be configured instead.
 3. Start WERM. On the first start, choose or browse to a new or existing WERM
    database, then set and confirm a maintenance password of 15 to 256
    characters. For a database that already has a maintenance password, leave

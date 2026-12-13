@@ -5,6 +5,9 @@ SQLite data through ODBC, populates tagged Microsoft Word content controls, and
 prints directly through Word. It does not generate a PDF or store/generate/
 print a barcode.
 
+The WPM installer creates a WERM shortcut in the all-users Start Menu and
+removes it when the package is uninstalled.
+
 Before launching WERM, read:
 
 - `docs/workstation-configuration.md` for Windows,

@@ -1,4 +1,5 @@
 /out/
+/src/Werm.res
 /.vs/
 *.user
 *.suo

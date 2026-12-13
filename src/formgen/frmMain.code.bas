@@ -16,6 +16,7 @@ Private mFirstRunOffered As Boolean
 ' ----- Start-up and tabs -------------------------------------------------------
 
 Private Sub Form_Load()
+    Me.Icon = LoadPicture(App.Path & "\Werm.ico")
     If LCase$(Left$(Trim$(Command$), 6)) = "/check" Then
         WriteSelfCheck Replace(Trim$(Mid$(Trim$(Command$), 7)), """", "")
         End

@@ -34,6 +34,41 @@ Write-Host "Building with $versionLine ($Wfc)"
 $output = Join-Path $repositoryRoot "out\bin\$Architecture"
 $migrations = Join-Path $output 'database\migrations'
 New-Item -ItemType Directory -Force -Path $migrations | Out-Null
+$resourceCompiler = Get-Command rc.exe -ErrorAction SilentlyContinue |
+    Select-Object -First 1 -ExpandProperty Source
+if (-not $resourceCompiler) {
+    $windowsKits = Join-Path `
+        ([Environment]::GetFolderPath([Environment+SpecialFolder]::ProgramFilesX86)) `
+        'Windows Kits\10\bin'
+    if (Test-Path -LiteralPath $windowsKits -PathType Container) {
+        foreach ($kit in (Get-ChildItem -LiteralPath $windowsKits -Directory |
+                Where-Object Name -Match '^\d+(?:\.\d+){2,3}$' |
+                Sort-Object { [version]$_.Name } -Descending)) {
+            $candidate = Join-Path $kit.FullName "$Architecture\rc.exe"
+            if (Test-Path -LiteralPath $candidate -PathType Leaf) {
+                $resourceCompiler = $candidate
+                break
+            }
+        }
+    }
+}
+if (-not $resourceCompiler) {
+    throw 'The Windows SDK resource compiler rc.exe is required to build WERM.'
+}
+$resource = Join-Path $repositoryRoot 'src\Werm.res'
+Push-Location (Join-Path $repositoryRoot 'src')
+try {
+    & $resourceCompiler /nologo /fo $resource 'Werm.rc'
+    if ($LASTEXITCODE -ne 0) {
+        throw "rc.exe failed with exit code $LASTEXITCODE."
+    }
+}
+finally {
+    Pop-Location
+}
+if (-not (Test-Path -LiteralPath $resource -PathType Leaf)) {
+    throw "rc.exe did not produce the application icon resource: $resource"
+}
 $program = Join-Path $output 'Werm.exe'
 & $Wfc build (Join-Path $repositoryRoot 'src\Werm.vbp') -o $program --gui --native
 if ($LASTEXITCODE -ne 0) {
@@ -42,4 +77,5 @@ if ($LASTEXITCODE -ne 0) {
 Copy-Item -LiteralPath (Join-Path $repositoryRoot 'database\migrations\0001-initial-schema.sql') `
     -Destination $migrations -Force
 Copy-Item -LiteralPath (Join-Path $repositoryRoot 'src\Werm.config') -Destination $output -Force
+Copy-Item -LiteralPath (Join-Path $repositoryRoot 'src\Werm.ico') -Destination $output -Force
 return $program

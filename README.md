@@ -26,6 +26,8 @@ wpm install werm
 The first three commands are needed once; afterwards `wpm update` finds each new
 release. On its first start, WERM's setup dialog creates or selects a database
 and initializes the maintenance password in the same step.
+The installer adds a WERM shortcut to the all-users Start Menu and removes it
+when the package is uninstalled.
 
 On the **Print label** page, search active products by PLU or description.
 The [59 x 190 mm example template](docs/examples/werm-59x190-test-label.docx)
@@ -43,7 +45,7 @@ author label templates against
 .\tools\Build-Werm.ps1                           # out\bin\x64\Werm.exe
 .\tools\Run-WermTests.ps1 -Interpret             # the controlled tests
 .\tools\Test-WermGui.ps1                         # drives the real window
-.\tools\Build-WpmPackage.ps1 -Version 0.1.3-dev  # out\packages
+.\tools\Build-WpmPackage.ps1 -Version 0.1.4-dev  # out\packages
 ```
 
 The scripts download the pinned WFC release into `out\tools`; pass `-Wfc` to
