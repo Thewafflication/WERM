@@ -1,0 +1,20 @@
+{
+  "release": "0.1.2",
+  "implementationSourceRevision": "tagged v0.1.2 revision",
+  "recordedAtUtc": "2026-12-13T00:09:28Z",
+  "environment": "Development workstation; no controlled physical label printer, label stock, or reviewed nine-tag template",
+  "results": [
+    {
+      "id": "TC-0026",
+      "status": "Waived",
+      "rationale": "Carried forward for 0.1.2 at the owner's direction on 2026-12-12: release without an operator-run, recorded interactive execution.",
+      "evidence": "The automated authorization and data boundaries (TC-0009 to TC-0019, TC-0029, TC-0030) pass, and tools/Test-WermGui.ps1 drives the real window through the same workflow with screenshots."
+    },
+    {
+      "id": "TC-0027",
+      "status": "Waived",
+      "rationale": "Carried forward for 0.1.2 at the owner's direction on 2026-12-12: release without the physical label-printer test; no dedicated label printer, approved label stock, or reviewed template is available.",
+      "evidence": "Word 16 x64 fills all nine tags of a generated template. Physical label layout, copy count and printer behavior are unverified."
+    }
+  ]
+}
