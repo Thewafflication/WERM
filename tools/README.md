@@ -21,16 +21,21 @@
   source- and architecture-identified XML.
 - [Test-WermGui.ps1](Test-WermGui.ps1) drives the real window with a script and
   keeps screenshots.
+- [Test-WermPhysicalPrint.ps1](Test-WermPhysicalPrint.ps1) requires explicit
+  confirmation and submits one synthetic label to the DYMO LabelWriter 450.
 - [Install-Wpm.ps1](Install-Wpm.ps1) installs the pinned WPM on a CI runner.
 - [Build-WpmPackage.ps1](Build-WpmPackage.ps1) checks the program's identity and
   builds and structurally validates the WPM package.
 - [Test-WermPackageSignature.ps1](Test-WermPackageSignature.ps1) checks a
   package's signature against the release key.
 - [Get-WermReleaseVersion.ps1](Get-WermReleaseVersion.ps1),
+  [New-WermManualResults.ps1](New-WermManualResults.ps1),
   [Test-WermReleaseGate.ps1](Test-WermReleaseGate.ps1),
+  [New-WermReadinessRecord.ps1](New-WermReadinessRecord.ps1),
   [New-WermReleaseNotes.ps1](New-WermReleaseNotes.ps1) and
   [New-WpmReleaseIndex.ps1](New-WpmReleaseIndex.ps1) decide the version, check
-  the release gate, and write the notes and WPM index of a release.
+  the release gate, and write the generated records, notes, and WPM index of a
+  release.
 - [Test-WermTraceability.ps1](Test-WermTraceability.ps1) rejects missing,
   duplicate, or inconsistent requirement, test, and result relationships.
 - [New-WermTestReport.ps1](New-WermTestReport.ps1) combines the compiled and

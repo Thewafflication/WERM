@@ -1,6 +1,6 @@
 # Word Label Template Contract
 
-**Applies to:** WERM 0.1.0
+**Applies to:** WERM 0.1.0 and later
 
 WERM populates a new Word document from the selected `.dotx`, `.dotm`, `.docx`,
 or `.docm` file. Each mapped location must be a Word content control whose
@@ -36,6 +36,15 @@ control.
 5. Save the reviewed source template in a location readable by WERM operators.
 6. Run the controlled physical-print test after any layout, Word, driver,
    printer, or stock change.
+
+## Example 59 x 190 mm test label
+
+The [DYMO LabelWriter 450 example template](examples/werm-59x190-test-label.docx)
+contains all nine required tags and is marked for test use. Its page size is
+58.76 x 190.50 mm, matching the printer driver's 30384 PC Postage 2-Part form
+for nominal 59 x 190 mm stock. Use synthetic records and verify the loaded
+stock before printing; this layout is an example, not a production-approved
+label.
 
 WERM creates no PDF, adds no barcode, does not save the populated working
 document, and does not modify the source template during normal printing.

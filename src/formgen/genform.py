@@ -60,11 +60,13 @@ def combo(name, left, top, width):
     return lambda d: ctl("VB.ComboBox", name, d, left, top, width, H, Text="", Style=0)
 
 
-def frame(name, caption, left, top, width, height, children, border=1):
+def frame(name, caption, left, top, width, height, children, border=1, visible=None):
     props = dict(BackColor="&H8000000F&", Caption=caption, children=children)
     if border == 0:
         props["BorderStyle"] = 0
         props["Visible"] = 0  # a page: Form_Load shows the first one
+    if visible is not None:
+        props["Visible"] = visible
     return lambda d: ctl("VB.Frame", name, d, left, top, width, height, **props)
 
 
@@ -77,6 +79,7 @@ PAGE_W, PAGE_H = 15300, 10140
 
 print_page = frame("fraPrint", "", 240, 600, PAGE_W, PAGE_H, [
     label("lblPrintPlu", "Product PLU", L1, row(0)), text("txtPrintPlu", F1, row(0), 3000),
+    button("cmdSearchPlu", "Search...", F1 + 3120, row(0), 1500),
     label("lblPrintCustomerId", "Customer ID", L1, row(1)), text("txtPrintCustomerId", F1, row(1), 3000),
     label("lblPrintPriceType", "Price type", L1, row(2)), text("txtPrintPriceType", F1, row(2), 3000, "MARKED"),
     label("lblTemplatePath", "Word template", L1, row(3)), text("txtTemplatePath", F1, row(3), 9000),
@@ -102,7 +105,7 @@ db_page = frame("fraDatabase", "", 240, 600, PAGE_W, PAGE_H, [
     label("lblCreateNote", "A missing or empty file receives the controlled WERM schema. An existing WERM file is "
           "validated. Unrecognized, newer, or partially-created databases are rejected and are never replaced.",
           L1, row(6) + 120, 14800, 480),
-    label("lblCreateNote2", "After creating a new database, use the Maintenance tab to initialize the maintenance password.",
+    label("lblCreateNote2", "A new database needs a maintenance password before business-data changes.",
           L1, row(7) + 120, 14800),
     label("lblSettingsLocation", "", L1, row(8), 14800),
     label("lblEnvironmentOverrides", "", L1, row(9), 14800),
@@ -148,6 +151,7 @@ maintenance_page = frame("fraMaintenance", "", 240, 600, PAGE_W, PAGE_H, [
     label("lblMaintenancePassword", "Password", 3600, 120, 1000),
     text("txtMaintenancePassword", 4620, 120, 3000, PasswordChar="*"),
     button("cmdUnlock", "Unlock", 7740, 120, 1200), button("cmdLock", "Lock", 9060, 120, 1200),
+    check("chkMaintenanceShowPassword", "Show password", 10440, 120, 2400),
     label("lblConfirm", "First-time confirmation", 120, 600, 2200),
     text("txtConfirmPassword", 2400, 600, 3000, PasswordChar="*"),
     button("cmdInitializePassword", "Initialize password", 5520, 600, 2200),
@@ -155,18 +159,19 @@ maintenance_page = frame("fraMaintenance", "", 240, 600, PAGE_W, PAGE_H, [
     product, customer, price,
 ], border=0)
 
-# The TabStrip comes after the page frames: WFC keeps the first of overlapping
-# controls on top. Form_Load also brings the frames to the front (ZOrder 0),
-# which is what VB6 itself needs.
 children = [
+    lambda d: ctl("VB.Frame", "fraNavigation", d, 240, 120, PAGE_W, 480, Caption="", BorderStyle=0,
+                  children=[
+                      option("optPagePrint", "Print label", 120, 45, 1695, -1),
+                      option("optPageDatabase", "Database configuration", 1900, 45, 2400),
+                      option("optPageMaintenance", "Maintenance", 4390, 45, 1800),
+                  ]),
     print_page, db_page, maintenance_page,
-    lambda d: ctl("MSComctlLib.TabStrip", "tabMain", d, 120, 120, 15540, 10800),
     lambda d: ctl("VB.Label", "lblStatus", d, 120, 11040, 15540, 315, Caption="", BorderStyle=1),
     lambda d: ctl("MSComDlg.CommonDialog", "dlgFile", d, 14880, 11400, 735, 735),
 ]
 
 out.append("VERSION 5.00")
-out.append('Object = "{831FDD16-0C5C-11D2-A9FC-0000F8754DA1}#2.0#0"; "MSCOMCTL.OCX"')
 out.append('Object = "{F9043C88-F6F2-101A-A3C9-08002B2F49FB}#1.2#0"; "comdlg32.ocx"')
 out.append("Begin VB.Form frmMain")
 for k, v in [("Caption", '"WERM - Label Printing"'), ("ClientHeight", 11520), ("ClientLeft", 60),
@@ -184,3 +189,206 @@ with open(os.path.join(HERE, "frmMain.code.bas"), encoding="utf-8") as source:
     code = source.read()
 with open(os.path.join(HERE, "..", "frmMain.frm"), "w", newline="\r\n", encoding="cp1252") as target:
     target.write("\n".join(out) + "\n" + code)
+
+setup_form = r'''VERSION 5.00
+Object = "{F9043C88-F6F2-101A-A3C9-08002B2F49FB}#1.2#0"; "comdlg32.ocx"
+Begin VB.Form frmSetup
+   BorderStyle     =   3  'Fixed Dialog
+   Caption         =   "First-run setup"
+   ClientHeight    =   6600
+   ClientLeft      =   60
+   ClientTop       =   405
+   ClientWidth     =   10200
+   ShowInTaskbar   =   0  'False
+   StartUpPosition =   2  'CenterScreen
+   Begin VB.Label lblSetupIntro
+      Caption         =   "Create or choose the SQLite database and set a maintenance password to finish setup."
+      Height          =   480
+      Left            =   240
+      Top             =   240
+      Width           =   9500
+   End
+   Begin VB.Label lblSetupDatabasePath
+      Caption         =   "Database file"
+      Height          =   255
+      Left            =   240
+      Top             =   1065
+      Width           =   1900
+   End
+   Begin VB.TextBox txtSetupDatabasePath
+      Height          =   315
+      Left            =   2280
+      Top             =   1020
+      Width           =   6000
+   End
+   Begin VB.CommandButton cmdSetupBrowse
+      Caption         =   "Browse..."
+      Height          =   375
+      Left            =   8460
+      Top             =   990
+      Width           =   1500
+   End
+   Begin VB.Label lblSetupPassword
+      Caption         =   "Maintenance password"
+      Height          =   255
+      Left            =   240
+      Top             =   1785
+      Width           =   2000
+   End
+   Begin VB.TextBox txtSetupPassword
+      Height          =   315
+      Left            =   2280
+      PasswordChar    =   "*"
+      Top             =   1740
+      Width           =   4300
+   End
+   Begin VB.Label lblSetupConfirmPassword
+      Caption         =   "Confirm password"
+      Height          =   255
+      Left            =   240
+      Top             =   2265
+      Width           =   2000
+   End
+   Begin VB.TextBox txtSetupConfirmPassword
+      Height          =   315
+      Left            =   2280
+      PasswordChar    =   "*"
+      Top             =   2220
+      Width           =   4300
+   End
+   Begin VB.CheckBox chkSetupShowPassword
+      Caption         =   "Show password"
+      Height          =   315
+      Left            =   6840
+      Top             =   2220
+      Value           =   0
+      Width           =   2400
+   End
+   Begin VB.Label lblSetupPasswordNote
+      Caption         =   "Use 15 to 256 characters. For a database that already has a maintenance password, leave both password fields blank."
+      Height          =   480
+      Left            =   240
+      Top             =   2745
+      Width           =   9500
+   End
+   Begin VB.Label lblSetupMessage
+      Caption         =   ""
+      Height          =   600
+      Left            =   240
+      Top             =   3585
+      Width           =   9500
+   End
+   Begin VB.CommandButton cmdSetupFinish
+      Caption         =   "Create database and finish"
+      Default         =   -1  'True
+      Height          =   375
+      Left            =   5100
+      Top             =   4890
+      Width           =   3000
+   End
+   Begin VB.CommandButton cmdSetupCancel
+      Cancel          =   -1  'True
+      Caption         =   "Set up later"
+      Height          =   375
+      Left            =   8220
+      Top             =   4890
+      Width           =   1800
+   End
+   Begin MSComDlg.CommonDialog dlgFile
+      Height          =   735
+      Left            =   9360
+      Top             =   5700
+      Width           =   735
+   End
+End
+Attribute VB_Name = "frmSetup"
+Attribute VB_GlobalNameSpace = False
+Attribute VB_Creatable = False
+Attribute VB_PredeclaredId = True
+Attribute VB_Exposed = False
+'''
+with open(os.path.join(HERE, "frmSetup.code.bas"), encoding="utf-8") as source:
+    setup_code = source.read()
+with open(os.path.join(HERE, "..", "frmSetup.frm"), "w", newline="\r\n", encoding="cp1252") as target:
+    target.write(setup_form + setup_code)
+
+product_search_form = r'''VERSION 5.00
+Begin VB.Form frmProductSearch
+   BorderStyle     =   3  'Fixed Dialog
+   Caption         =   "Find product by PLU"
+   ClientHeight    =   7290
+   ClientLeft      =   120
+   ClientTop       =   465
+   ClientWidth     =   9600
+   LinkTopic       =   "Form1"
+   MaxButton       =   0
+   MinButton       =   0
+   ShowInTaskbar   =   0  'False
+   StartUpPosition =   2  'CenterScreen
+   Begin VB.Label lblSearchMessage
+      Caption         =   "Search by part of a PLU or product description."
+      Height          =   375
+      Left            =   240
+      TabIndex        =   5
+      Top             =   6255
+      Width           =   9000
+   End
+   Begin VB.CommandButton cmdCancel
+      Cancel          =   -1  'True
+      Caption         =   "Cancel"
+      Height          =   495
+      Left            =   7920
+      TabIndex        =   4
+      Top             =   6660
+      Width           =   1455
+   End
+   Begin VB.CommandButton cmdSelect
+      Caption         =   "Select product"
+      Height          =   495
+      Left            =   6240
+      TabIndex        =   3
+      Top             =   6660
+      Width           =   1575
+   End
+   Begin VB.ListBox lstProducts
+      Height          =   4530
+      Left            =   240
+      TabIndex        =   2
+      Top             =   1560
+      Width           =   9000
+   End
+   Begin VB.CommandButton cmdSearch
+      Default         =   -1  'True
+      Caption         =   "Search"
+      Height          =   375
+      Left            =   7800
+      TabIndex        =   1
+      Top             =   855
+      Width           =   1455
+   End
+   Begin VB.TextBox txtProductSearch
+      Height          =   375
+      Left            =   1920
+      TabIndex        =   0
+      Top             =   855
+      Width           =   5655
+   End
+   Begin VB.Label lblProductSearch
+      Caption         =   "PLU or description:"
+      Height          =   375
+      Left            =   240
+      TabIndex        =   6
+      Top             =   855
+      Width           =   1575
+   End
+End
+Attribute VB_Name = "frmProductSearch"
+Attribute VB_GlobalNameSpace = False
+Attribute VB_Creatable = False
+Attribute VB_PredeclaredId = True
+Attribute VB_Exposed = False
+'''
+with open(os.path.join(HERE, "frmProductSearch.code.bas"), encoding="utf-8") as source:
+    product_search_code = source.read()
+with open(os.path.join(HERE, "..", "frmProductSearch.frm"), "w", newline="\r\n", encoding="cp1252") as target:
+    target.write(product_search_form + product_search_code)

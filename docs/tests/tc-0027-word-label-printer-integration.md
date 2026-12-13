@@ -37,7 +37,7 @@ running.
 
 ## Procedure
 
-1. In the Print tab, select the controlled PLU, customer ID, price type,
+1. In the Print label page, select the controlled PLU, customer ID, price type,
    template, physical label printer, and two copies.
 2. Submit the label and retain the WERM status, Windows print-queue evidence,
    and both physical labels.
@@ -63,3 +63,7 @@ Word process after success or failure.
 Restore the printer to its pre-test state, remove disposable invalid templates,
 retain the approved template digest, physical samples, screenshots, queue
 record, and dependency inventory, and preserve the disposable database.
+
+The one-copy helper `tools/Test-WermPhysicalPrint.ps1` is a smoke test only; it
+does not replace this two-copy release-gate procedure or its physical
+inspection and negative-case checks.

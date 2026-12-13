@@ -29,6 +29,10 @@ Public Function GetProduct(ByVal plu As Variant) As CProduct
     Set GetProduct = mDataStore.GetProduct(plu)
 End Function
 
+Public Function SearchProducts(ByVal searchText As String) As Collection
+    Set SearchProducts = mDataStore.SearchProducts(searchText)
+End Function
+
 Public Function GetCustomer(ByVal customerId As Double) As CCustomer
     Set GetCustomer = mDataStore.GetCustomer(customerId)
 End Function

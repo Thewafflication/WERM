@@ -1,7 +1,11 @@
 # Release Records
 
 This directory contains the release readiness records, manual test results, and
-release decisions. Each GitHub Actions run also keeps its package, test
+historical release decisions. For new tags, GitHub Actions derives the manual
+inventory and readiness record from [manual-test-policy.json](manual-test-policy.json)
+and attaches both to the GitHub release. Update that policy only when a manual
+test result, waiver, rationale, or environment changes. Each GitHub Actions run
+also keeps its package, test
 results, test report, and traceability record for 30 days in its
 `werm-x64-<source-revision>` artifact.
 
@@ -11,6 +15,8 @@ results, test report, and traceability record for 30 days in its
 - [0.1.1 manual result inventory](0.1.1-manual-results.json)
 - [0.1.2 readiness record](0.1.2-readiness.md): approved with exceptions
 - [0.1.2 manual result inventory](0.1.2-manual-results.json)
+- [0.1.3 GitHub release](https://github.com/Thewafflication/WERM/releases/tag/v0.1.3):
+  generated manual results and readiness record are attached
 
 ## Publishing a release
 
@@ -23,11 +29,11 @@ and the test report.
   `src/Werm.vbp`, or the build fails.
 - A pre-release tag, such as `v0.1.0-rc.1`, is published as a GitHub
   pre-release.
-- A full release tag, such as `v0.1.0`, is published only when
-  `docs/releases/<version>-manual-results.json` records every manual test as
-  `Pass`, or as `Waived` with the owner's rationale
-  (`tools/Test-WermReleaseGate.ps1`). Otherwise nothing is released. The
-  release notes list the waived tests.
+- A full release tag, such as `v0.1.0`, is published only when the generated
+  manual inventory records every manual test as `Pass`, or as `Waived` with
+  the owner's rationale (`tools/Test-WermReleaseGate.ps1`). Otherwise nothing
+  is released. The release includes the generated manual inventory and
+  readiness record; the release notes list the waived tests.
 - The package is signed with the [release key](../../release_keys/README.md)
   (secret `WPM_RELEASE_PRIVATE_KEY`), and the build fails if the signature does
   not match the public key in the repository. Without the secret the package is

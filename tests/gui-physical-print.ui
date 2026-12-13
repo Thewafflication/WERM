@@ -1,0 +1,48 @@
+wait 1500
+get frmSetup visible
+set frmSetup.txtSetupPassword PhysicalPrintTest2026
+set frmSetup.txtSetupConfirmPassword PhysicalPrintTest2026
+click frmSetup.cmdSetupFinish
+wait 2500
+click frmMain.optPageDatabase
+click frmMain.cmdTestDatabase
+wait 800
+click frmMain.optPageMaintenance
+set frmMain.txtOperator PhysicalPrintTest
+set frmMain.txtMaintenancePassword PhysicalPrintTest2026
+click frmMain.cmdUnlock
+wait 500
+set frmMain.txtProductPlu 005901
+set frmMain.txtProductDescription 59x190 TEST LABEL
+set frmMain.txtIngredients TEST PRINT ONLY - NOT FOR SALE
+click frmMain.chkSafeHandling
+click frmMain.cmdSaveProduct
+wait 500
+set frmMain.txtCustomerCode TEST59
+set frmMain.txtCustomerName Physical Print Test
+click frmMain.cmdSaveCustomer
+wait 500
+set frmMain.txtPriceCustomerId 1
+set frmMain.txtPriceProductPlu 005901
+set frmMain.txtPriceAmount 1.23
+set frmMain.txtPriceBasis per lb
+click frmMain.cmdSavePrice
+wait 500
+click frmMain.cmdLock
+click frmMain.optPagePrint
+click frmMain.cmdSearchPlu
+set frmProductSearch.txtProductSearch 005901
+click frmProductSearch.cmdSearch
+get frmProductSearch.lstProducts listcount
+click frmProductSearch.cmdSelect
+get frmMain.txtPrintPlu text
+set frmMain.txtPrintCustomerId 1
+set frmMain.txtPrintPriceType MARKED
+set frmMain.txtCopies 1
+set frmMain.cboPrinter DYMO LabelWriter 450
+get frmMain.cboPrinter text
+screenshot frmMain 59x190-before-print
+click frmMain.cmdPrintLabel
+get frmMain.lblStatus caption
+wait 1000
+close frmMain

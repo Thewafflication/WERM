@@ -6,6 +6,8 @@ param(
     [Parameter(Mandatory)] [string] $Repository,
     [Parameter(Mandatory)] [string] $SourceRevision,
 
+    [string] $ManualResultsPath,
+
     # The package is signed by the key in release_keys\werm-release.public.
     [switch] $Signed,
 
@@ -13,8 +15,8 @@ param(
 )
 
 # Writes the notes of a GitHub release: what it is, how to install it, and the
-# manual tests that were waived or are still open, taken from
-# docs\releases\<version>-manual-results.json so the notes cannot omit them.
+# manual tests that were waived or are still open, taken from the generated
+# inventory so the notes cannot omit them.
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
@@ -48,23 +50,41 @@ if ($Signed) {
     $lines += @('', 'The package is not signed, so `wpm` needs `--allow-unsigned`. `SHA256SUMS` lists the digest of the package.')
 }
 
-$manualPath = Join-Path $repositoryRoot "docs\releases\$BaseVersion-manual-results.json"
-if (Test-Path -LiteralPath $manualPath -PathType Leaf) {
-    $manual = Get-Content -Raw -LiteralPath $manualPath | ConvertFrom-Json
-    $open = @($manual.results | Where-Object { $_.status -ne 'Pass' })
-    if ($open.Count -gt 0) {
-        $lines += @('', '**Not tested by hand**', '')
-        foreach ($result in $open) {
-            $specification = Get-ChildItem (Join-Path $repositoryRoot 'docs\tests') `
-                -Filter "$($result.id.ToLowerInvariant())-*.md" | Select-Object -First 1
-            $title = if ($specification) {
-                ((Get-Content -LiteralPath $specification.FullName -TotalCount 1) -replace '^# TC-\d+:\s*', '')
-            } else { $result.id }
-            $lines += "- $($result.id), $title`: $($result.status). $($result.evidence)"
-        }
+$manualPath = if ($ManualResultsPath) {
+    if ([IO.Path]::IsPathRooted($ManualResultsPath)) {
+        [IO.Path]::GetFullPath($ManualResultsPath)
+    } else {
+        [IO.Path]::GetFullPath((Join-Path $repositoryRoot $ManualResultsPath))
+    }
+} else {
+    Join-Path $repositoryRoot "docs\releases\$BaseVersion-manual-results.json"
+}
+if (-not (Test-Path -LiteralPath $manualPath -PathType Leaf)) {
+    throw "Manual results inventory is missing: $manualPath"
+}
+$manual = Get-Content -Raw -LiteralPath $manualPath | ConvertFrom-Json
+$open = @($manual.results | Where-Object { $_.status -ne 'Pass' })
+if ($open.Count -gt 0) {
+    $lines += @('', '**Not tested by hand**', '')
+    foreach ($result in $open) {
+        $specification = Get-ChildItem (Join-Path $repositoryRoot 'docs\tests') `
+            -Filter "$($result.id.ToLowerInvariant())-*.md" | Select-Object -First 1
+        $title = if ($specification) {
+            ((Get-Content -LiteralPath $specification.FullName -TotalCount 1) -replace '^# TC-\d+:\s*', '')
+        } else { $result.id }
+        $lines += "- $($result.id), $title`: $($result.status). $($result.evidence)"
     }
 }
-$lines += @('', '**First start**', '', 'WERM offers to create its database. Accept, or choose another file, then set the maintenance password it asks for. That is all the setup there is; the Database configuration tab is only for changing it later.')
+$lines += @(
+    '',
+    '**First start**',
+    '',
+    'Use the first-run dialog to create or choose a database and initialize the maintenance password. Later, use the Database configuration page to change the database settings.',
+    '',
+    '**Product search and label template**',
+    '',
+    'On the Print label page, Search... finds active products by PLU or description. The package includes `docs/examples/werm-59x190-test-label.docx`, a tagged example for nominal 59 x 190 mm stock; inspect the layout and stock before production use.'
+)
 $lines += @('', "Built and tested by GitHub Actions from $SourceRevision. Results are in ``werm-$Version-test-report.md``.")
 New-Item -ItemType Directory -Force -Path (Split-Path -Parent ([IO.Path]::GetFullPath($OutputPath))) | Out-Null
 $lines -join "`n" | Set-Content -LiteralPath $OutputPath -Encoding utf8

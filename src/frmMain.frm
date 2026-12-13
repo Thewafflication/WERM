@@ -1,5 +1,4 @@
 VERSION 5.00
-Object = "{831FDD16-0C5C-11D2-A9FC-0000F8754DA1}#2.0#0"; "MSCOMCTL.OCX"
 Object = "{F9043C88-F6F2-101A-A3C9-08002B2F49FB}#1.2#0"; "comdlg32.ocx"
 Begin VB.Form frmMain
    Caption         =   "WERM - Label Printing"
@@ -8,6 +7,38 @@ Begin VB.Form frmMain
    ClientTop       =   405
    ClientWidth     =   15780
    StartUpPosition =   2  'CenterScreen
+   Begin VB.Frame fraNavigation
+      Caption         =   ""
+      BorderStyle     =   0
+      Height          =   480
+      Left            =   240
+      Top             =   120
+      Width           =   15300
+      Begin VB.OptionButton optPagePrint
+         Caption         =   "Print label"
+         Value           =   -1
+         Height          =   315
+         Left            =   120
+         Top             =   45
+         Width           =   1695
+      End
+      Begin VB.OptionButton optPageDatabase
+         Caption         =   "Database configuration"
+         Value           =   0
+         Height          =   315
+         Left            =   1900
+         Top             =   45
+         Width           =   2400
+      End
+      Begin VB.OptionButton optPageMaintenance
+         Caption         =   "Maintenance"
+         Value           =   0
+         Height          =   315
+         Left            =   4390
+         Top             =   45
+         Width           =   1800
+      End
+   End
    Begin VB.Frame fraPrint
       BackColor       =   &H8000000F&
       Caption         =   ""
@@ -30,6 +61,13 @@ Begin VB.Form frmMain
          Left            =   2400
          Top             =   240
          Width           =   3000
+      End
+      Begin VB.CommandButton cmdSearchPlu
+         Caption         =   "Search..."
+         Height          =   375
+         Left            =   5520
+         Top             =   210
+         Width           =   1500
       End
       Begin VB.Label lblPrintCustomerId
          Caption         =   "Customer ID"
@@ -243,7 +281,7 @@ Begin VB.Form frmMain
          Width           =   14800
       End
       Begin VB.Label lblCreateNote2
-         Caption         =   "After creating a new database, use the Maintenance tab to initialize the maintenance password."
+         Caption         =   "A new database needs a maintenance password before business-data changes."
          Height          =   255
          Left            =   120
          Top             =   3765
@@ -315,6 +353,14 @@ Begin VB.Form frmMain
          Left            =   9060
          Top             =   90
          Width           =   1200
+      End
+      Begin VB.CheckBox chkMaintenanceShowPassword
+         Caption         =   "Show password"
+         Value           =   0
+         Height          =   315
+         Left            =   10440
+         Top             =   120
+         Width           =   2400
       End
       Begin VB.Label lblConfirm
          Caption         =   "First-time confirmation"
@@ -658,12 +704,6 @@ Begin VB.Form frmMain
          End
       End
    End
-   Begin MSComctlLib.TabStrip tabMain
-      Height          =   10800
-      Left            =   120
-      Top             =   120
-      Width           =   15540
-   End
    Begin VB.Label lblStatus
       Caption         =   ""
       BorderStyle     =   1
@@ -707,14 +747,10 @@ Private Sub Form_Load()
         End
     End If
     Me.Caption = WERM_SHORT_NAME & " " & WERM_VERSION & " - Label Printing"
-    tabMain.Tabs.Clear
-    tabMain.Tabs.Add , "print", "Print label"
-    tabMain.Tabs.Add , "database", "Database configuration"
-    tabMain.Tabs.Add , "maintenance", "Maintenance"
-    ' A TabStrip is not a container: the pages are frames kept above it.
     fraPrint.ZOrder 0
     fraDatabase.ZOrder 0
     fraMaintenance.ZOrder 0
+    optPagePrint.Value = True
     ShowPage 1
 
     Set mServices = New CServices
@@ -735,79 +771,79 @@ Private Sub Form_Activate()
     If mFirstRunOffered Or mServices Is Nothing Then Exit Sub
     mFirstRunOffered = True
     If mServices.IsConfigured Then
-        If NeedsFirstRunSetup(mServices.SettingsFilePath, mServices.DatabasePath) Then SetUpDatabase
+        If NeedsFirstRunSetup(mServices.SettingsFilePath, mServices.DatabasePath) Then
+            ShowFirstRunSetup
+        ElseIf FileExists(FullPath(mServices.DatabasePath)) Then
+            If NeedsFirstRunPassword() Then ShowFirstRunSetup
+        End If
     End If
 End Sub
 
-' First-time setup: create (or adopt) the database, save the settings, and
-' go on to the maintenance password. Cancel leaves it for the Database
-' configuration tab.
-Private Sub SetUpDatabase()
-    Dim answer As VbMsgBoxResult, path As String, settings As CSettings, services As New CServices
-    Dim name As Variant
-    For Each name In mServices.EnvironmentOverrides
-        If name = "WERM_DATABASE_PATH" Then
-            ' The variable decides the database: create it there or not at all.
-            answer = MsgBox("WERM keeps products, customers and prices in a database, and needs one to start." & vbCrLf & vbCrLf & _
-                "WERM_DATABASE_PATH names this database, which does not exist yet:" & vbCrLf & mServices.DatabasePath & vbCrLf & vbCrLf & _
-                "Create it?", vbOKCancel + vbQuestion, "Set up WERM")
-            If answer <> vbOK Then
-                SetStatus "The database is not set up yet: create it on the Database configuration tab."
-                Exit Sub
-            End If
-            path = mServices.DatabasePath
-            GoTo create
+' Resume setup when an earlier first start created the database but did not
+' initialize its maintenance credential.
+Private Function NeedsFirstRunPassword() As Boolean
+    On Error GoTo failed
+    mServices.VerifyDatabase
+    NeedsFirstRunPassword = Not mServices.Authorizer.IsCredentialConfigured
+    Exit Function
+failed:
+    SetStatus "Database validation failed: " & Err.Description
+End Function
+
+Private Sub ShowFirstRunSetup()
+    Dim completed As Boolean, deferred As Boolean, passwordInitialized As Boolean
+    frmSetup.Prepare mServices
+    frmSetup.Show vbModal, Me
+    completed = frmSetup.Completed
+    deferred = frmSetup.Deferred
+    passwordInitialized = frmSetup.PasswordInitialized
+    Unload frmSetup
+    If completed Then
+        On Error GoTo failed
+        ApplySavedSettings
+        optPagePrint.Value = True
+        ShowPage 1
+        If passwordInitialized Then
+            SetStatus "Maintenance password initialized. Ready. Database: " & mServices.DatabasePath
+        Else
+            SetStatus "Ready. Database: " & mServices.DatabasePath
         End If
-    Next
-    answer = MsgBox("WERM keeps products, customers and prices in a database, and needs one to start." & vbCrLf & vbCrLf & _
-        "Create a new database here?" & vbCrLf & mServices.DatabasePath & vbCrLf & vbCrLf & _
-        "Yes: create it there." & vbCrLf & _
-        "No: choose another file, new or an existing WERM database." & vbCrLf & _
-        "Cancel: set it up later on the Database configuration tab.", _
-        vbYesNoCancel + vbQuestion, "Set up WERM")
-    Select Case answer
-        Case vbYes
-            path = mServices.DatabasePath
-        Case vbNo
-            path = ShowFileDialog(mServices.DatabasePath, "SQLite databases|*.db;*.sqlite;*.sqlite3|All files|*.*", False, True)
-        Case Else
-            SetStatus "The database is not set up yet: create or choose one on the Database configuration tab."
-            Exit Sub
-    End Select
-    If Len(path) = 0 Then
-        SetStatus "The database is not set up yet: create or choose one on the Database configuration tab."
         Exit Sub
     End If
-create:
-    On Error GoTo failed
-    ' Create with the settings in effect; save only the user's own choices
-    ' (not values that WERM_* variables supply).
-    Set settings = mServices.Settings.Clone()
-    settings.DatabasePath = path
-    services.CreateFrom settings
-    services.DemandConfigured
-    services.InstallOrValidateDatabase
-    Set settings = LoadSettingsFile(mServices.SettingsFilePath, DefaultSettings())
-    settings.DatabasePath = path
-    SaveSettingsFile mServices.SettingsFilePath, settings
-    ApplySavedSettings
-    If mServices.Authorizer.IsCredentialConfigured Then
-        SetStatus "Ready. Database: " & mServices.DatabasePath
-    Else
-        Set tabMain.SelectedItem = tabMain.Tabs("maintenance")
-        ShowPage 3
-        txtMaintenancePassword.SetFocus
-        SetStatus "Database ready. Last step: choose the maintenance password (15 characters or more), type it in " & _
-            "Password and First-time confirmation, and click Initialize password."
+    If deferred Then
+        SetStatus "First-run setup was deferred. Configure the database on the Database configuration page."
     End If
     Exit Sub
 failed:
-    ReportError
-    lblStatus.Caption = lblStatus.Caption & " Choose another place on the Database configuration tab."
+    SetStatus "First-run setup completed, but settings could not be applied: " & Err.Description
 End Sub
 
-Private Sub tabMain_Click()
-    If Not tabMain.SelectedItem Is Nothing Then ShowPage tabMain.SelectedItem.Index
+Private Sub chkMaintenanceShowPassword_Click()
+    If chkMaintenanceShowPassword.Value = vbChecked Then
+        txtMaintenancePassword.PasswordChar = ""
+        txtConfirmPassword.PasswordChar = ""
+    Else
+        txtMaintenancePassword.PasswordChar = "*"
+        txtConfirmPassword.PasswordChar = "*"
+    End If
+End Sub
+
+Private Sub HideMaintenancePasswords()
+    chkMaintenanceShowPassword.Value = vbUnchecked
+    txtMaintenancePassword.PasswordChar = "*"
+    txtConfirmPassword.PasswordChar = "*"
+End Sub
+
+Private Sub optPagePrint_Click()
+    ShowPage 1
+End Sub
+
+Private Sub optPageDatabase_Click()
+    ShowPage 2
+End Sub
+
+Private Sub optPageMaintenance_Click()
+    ShowPage 3
 End Sub
 
 Private Sub ShowPage(ByVal index As Long)
@@ -966,7 +1002,26 @@ End Sub
 Private Sub cmdBrowseTemplate_Click()
     Dim selected As String
     selected = SelectWordTemplate(txtTemplatePath.Text)
-    If Len(selected) > 0 Then txtTemplatePath.Text = selected
+    If Len(selected) > 0 Then
+        txtTemplatePath.Text = selected
+        SetStatus "Word template selected."
+    End If
+End Sub
+
+Private Sub cmdSearchPlu_Click()
+    Dim selectedPlu As String
+    On Error GoTo failed
+    frmProductSearch.Prepare mServices, txtPrintPlu.Text
+    frmProductSearch.Show vbModal, Me
+    selectedPlu = frmProductSearch.SelectedPlu
+    Unload frmProductSearch
+    If Len(selectedPlu) > 0 Then
+        txtPrintPlu.Text = selectedPlu
+        SetStatus "Selected product " & selectedPlu & "."
+    End If
+    Exit Sub
+failed:
+    SetStatus "Product search failed: " & Err.Description
 End Sub
 
 Private Function SelectWordTemplate(ByVal currentPath As String) As String
@@ -1005,6 +1060,15 @@ End Function
 Private Sub cmdPrintLabel_Click()
     On Error GoTo failed
     mServices.DemandConfigured
+    If Len(Trim$(txtPrintPlu.Text)) = 0 Then
+        RaiseWerm WERM_ERR_ARGUMENT, "Search for and select a product PLU before printing."
+    End If
+    If Len(Trim$(txtPrintCustomerId.Text)) = 0 Then
+        RaiseWerm WERM_ERR_ARGUMENT, "Enter a customer ID before printing."
+    End If
+    If Len(Trim$(txtTemplatePath.Text)) = 0 Then
+        RaiseWerm WERM_ERR_ARGUMENT, "Choose a Word label template before printing."
+    End If
     mServices.LabelWorkflow.PrintLabel txtPrintPlu.Text, ParsePositiveWhole(txtPrintCustomerId.Text, "Customer ID"), _
         txtPrintPriceType.Text, txtTemplatePath.Text, cboPrinter.Text, ParsePositiveInt(txtCopies.Text, "Copies")
     SetStatus "Label submitted to Word and the selected printer."
@@ -1019,8 +1083,6 @@ Private Sub cmdInitializePassword_Click()
     Dim password As String, confirmation As String
     password = txtMaintenancePassword.Text
     confirmation = txtConfirmPassword.Text
-    txtMaintenancePassword.Text = ""
-    txtConfirmPassword.Text = ""
     On Error GoTo failed
     mServices.DemandConfigured
     If StrComp(password, confirmation, vbBinaryCompare) <> 0 Then
@@ -1030,9 +1092,14 @@ Private Sub cmdInitializePassword_Click()
         RaiseWerm WERM_ERR_INVALID_OPERATION, "The maintenance password is already initialized."
     End If
     mServices.Authorizer.InitializePassword password
+    txtMaintenancePassword.Text = ""
+    txtConfirmPassword.Text = ""
+    HideMaintenancePasswords
     SetStatus "Maintenance password initialized. Unlock maintenance to make changes."
     Exit Sub
 failed:
+    password = ""
+    confirmation = ""
     ReportError
 End Sub
 
@@ -1041,6 +1108,7 @@ Private Sub cmdUnlock_Click()
     operatorName = Trim$(txtOperator.Text)
     password = txtMaintenancePassword.Text
     txtMaintenancePassword.Text = ""
+    HideMaintenancePasswords
     On Error GoTo failed
     mServices.DemandConfigured
     Set session = mServices.Authorizer.TryAuthenticate(password, operatorName)
@@ -1061,6 +1129,7 @@ Private Sub cmdLock_Click()
     SetMaintenanceWritesEnabled False
     txtMaintenancePassword.Text = ""
     txtConfirmPassword.Text = ""
+    HideMaintenancePasswords
     SetStatus "Maintenance locked."
 End Sub
 

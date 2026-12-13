@@ -28,6 +28,14 @@ jobs:
         shell: pwsh
         run: ./tools/Get-WermReleaseVersion.ps1 -EnvironmentFile $env:GITHUB_ENV
 
+      - name: Generate manual results from release policy
+        shell: pwsh
+        run: >-
+          ./tools/New-WermManualResults.ps1
+          -Version $env:WERM_BASE_VERSION
+          -Tag $env:WERM_RELEASE_TAG
+          -SourceRevision $env:GITHUB_SHA
+
       - name: Build pinned SQLite ODBC runtime
         shell: pwsh
         run: ./tools/Build-SqliteOdbc.ps1 -Architecture x64
@@ -131,7 +139,7 @@ jobs:
           if ($integration.Count -ne 2) {
             throw "Expected two integration results; found $($integration.Count)."
           }
-          $manual = "docs/releases/$env:WERM_BASE_VERSION-manual-results.json"
+          $manual = 'out/release-evidence/manual-results.json'
           ./tools/Test-WermTraceability.ps1 `
             -ResultsPath @($results, $interpreter) `
             -IntegrationResultsPath $integration.FullName `
@@ -166,8 +174,8 @@ jobs:
     name: Publish the tagged release
     # Only a v* tag publishes. A pre-release tag (v0.1.0-rc.1) becomes a
     # GitHub pre-release; a full release tag (v0.1.0) must pass the release
-    # gate (every manual test in docs/releases/<version>-manual-results.json
-    # Pass, or Waived with a rationale), or nothing is published.
+    # gate (every generated manual result is Pass, or Waived with a rationale),
+    # or nothing is published.
     if: startsWith(github.ref, 'refs/tags/v')
     needs: build-test-package
     runs-on: windows-2025
@@ -183,15 +191,22 @@ jobs:
         shell: pwsh
         run: ./tools/Get-WermReleaseVersion.ps1 -EnvironmentFile $env:GITHUB_ENV
 
-      - name: Check the release gate
-        shell: pwsh
-        run: ./tools/Test-WermReleaseGate.ps1 -Version $env:WERM_VERSION
-
       - name: Download package and evidence
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
           name: werm-x64-${{ github.sha }}
           path: downloaded
+
+      - name: Check the release gate
+        shell: pwsh
+        run: |
+          $manual = @(Get-ChildItem downloaded -Recurse -Filter 'manual-results.json' -File)
+          if ($manual.Count -ne 1) {
+            throw "Expected one generated manual-results inventory; found $($manual.Count)."
+          }
+          ./tools/Test-WermReleaseGate.ps1 `
+            -Version $env:WERM_VERSION `
+            -ManualResultsPath $manual[0].FullName
 
       - name: Arrange the release files
         shell: pwsh
@@ -206,6 +221,27 @@ jobs:
             if (-not $found) { throw "The release file $($file.From) is missing." }
             Copy-Item -LiteralPath $found.FullName -Destination (Join-Path $release $file.To)
           }
+          $manual = @(Get-ChildItem downloaded -Recurse -Filter 'manual-results.json' -File)
+          if ($manual.Count -ne 1) {
+            throw "Expected one generated manual-results inventory; found $($manual.Count)."
+          }
+          Copy-Item -LiteralPath $manual[0].FullName `
+            -Destination (Join-Path $release "werm-$env:WERM_BASE_VERSION-manual-results.json")
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $zip = [IO.Compression.ZipFile]::OpenRead(
+            (Resolve-Path (Join-Path $release "werm-x64-$env:WERM_VERSION.zip")).Path)
+          $signed = [bool]($zip.Entries.FullName -match '^\.wpm[\\/]signature\.json$')
+          $zip.Dispose()
+          ./tools/New-WermReadinessRecord.ps1 `
+            -Version $env:WERM_VERSION `
+            -BaseVersion $env:WERM_BASE_VERSION `
+            -Tag $env:WERM_RELEASE_TAG `
+            -SourceRevision $env:GITHUB_SHA `
+            -RunUrl "$env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY/actions/runs/$env:GITHUB_RUN_ID" `
+            -Repository $env:GITHUB_REPOSITORY `
+            -ManualResultsPath $manual[0].FullName `
+            -Signed:$signed `
+            -OutputPath (Join-Path $release "werm-$env:WERM_VERSION-readiness.md")
           ./tools/New-WpmReleaseIndex.ps1 -Directory $release -Tag $env:WERM_RELEASE_TAG
           # The public key, so releases/latest/download/werm-release.public works.
           Copy-Item -LiteralPath release_keys/werm-release.public -Destination $release
@@ -222,6 +258,7 @@ jobs:
           ./tools/New-WermReleaseNotes.ps1 -Version $env:WERM_VERSION `
             -BaseVersion $env:WERM_BASE_VERSION -Tag $env:WERM_RELEASE_TAG `
             -Repository $env:GITHUB_REPOSITORY -SourceRevision $env:GITHUB_SHA `
+            -ManualResultsPath "out/release/werm-$env:WERM_BASE_VERSION-manual-results.json" `
             -Signed:$signed -OutputPath out/release-notes.md
           Get-Content out/release-notes.md
 

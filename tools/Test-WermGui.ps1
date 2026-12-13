@@ -9,8 +9,8 @@ param(
     [string] $OutputDirectory
 )
 
-# Drives WERM's real window with tests\gui-smoke.ui as a first start: accepts
-# the offer to create the database, sets and uses the maintenance password,
+# Drives WERM's real window with tests\gui-smoke.ui as a first start: completes
+# the combined database/password setup dialog, then uses that password,
 # saves a product, customer and price, loads the audit history and locks again.
 # Then starts WERM a second time, which must use the saved settings without
 # asking again. Checks what the window reported and keeps
@@ -56,7 +56,8 @@ try {
     # The second start: no question, the saved database.
     $again = Join-Path $work 'again.ui'
     Set-Content -LiteralPath $again -Encoding ascii -Value @(
-        'wait 1500', 'get frmMain.lblStatus caption', 'get frmMain.fraPrint visible', 'close frmMain')
+        'wait 1500', 'get frmMain.lblStatus caption',
+        'get frmMain.fraPrint visible', 'close frmMain')
     $secondOutput = (& $Wfc run (Join-Path $repositoryRoot 'src\Werm.vbp') --gui --ui-script $again *>&1) -join "`n"
     if ($LASTEXITCODE -ne 0) { $exitCode = $LASTEXITCODE }
 }
@@ -76,14 +77,19 @@ if (-not $secondOutput.Contains('frmMain.lblStatus.caption = Ready. Database:') 
     throw 'The GUI smoke test failed: the second start did not open on the saved database.'
 }
 $missing = @(@(
-    'Database ready. Last step: choose the maintenance password',
+    'frmSetup.visible = True',
+    'frmSetup.txtSetupPassword.passwordchar = *',
+    'frmSetup.txtSetupPassword.passwordchar = ',
+    'frmMain.txtMaintenancePassword.passwordchar = *',
+    'frmMain.txtMaintenancePassword.passwordchar = ',
+    'The password confirmation does not match.',
+    'Maintenance password initialized. Ready. Database:',
     'frmMain.fraMaintenance.visible = True',
     'frmMain.fraDatabase.visible = True',
     'frmMain.optDriverMode.value = False',
     'frmMain.optDsnMode.value = True',
     'frmMain.cboOdbcDriver.enabled = False',
     'Connection succeeded and the WERM schema is valid.',
-    'Maintenance password initialized.',
     'Maintenance unlocked for Pat.',
     'Product save completed;',
     'Customer saved.',
@@ -91,7 +97,10 @@ $missing = @(@(
     'Price save completed;',
     'frmMain.lstAuditHistory.listcount = 14',
     'frmMain.cmdSavePrice.enabled = False',
-    'Maintenance locked.') | Where-Object { -not $output.Contains($_) })
+    'Maintenance locked.',
+    'frmProductSearch.lstProducts.listcount = 1',
+    'frmMain.txtPrintPlu.text = 0042',
+    'Choose a Word label template before printing.') | Where-Object { -not $output.Contains($_) })
 if ($exitCode -ne 0 -or $missing.Count -gt 0) {
     throw "The GUI smoke test failed (exit $exitCode). Not reported: $($missing -join ' | ')"
 }

@@ -1,6 +1,6 @@
 # WERM Installed Package
 
-WERM 0.1.0 is a Windows label-printing application. It reads and maintains
+WERM is a Windows label-printing application. It reads and maintains
 SQLite data through ODBC, populates tagged Microsoft Word content controls, and
 prints directly through Word. It does not generate a PDF or store/generate/
 print a barcode.
@@ -14,13 +14,18 @@ Before launching WERM, read:
 - `docs/word-template-contract.md` for the nine exact
   required content-control tags.
 
-Run `Werm.exe`, then use **Database configuration** to choose the SQLite file
-and the package-installed ODBC driver or an approved DSN. The packaged driver
-is the default. The screen can create a missing database with the WERM schema,
-test it, and save the choices for the current Windows user. Printing remains
-available while maintenance is locked. Product, customer, and price Save
-buttons require an initialized password and authenticated operator session.
-Product audit history is read-only in the Product area.
+On first launch, use the setup dialog to create or choose a SQLite database and
+initialize the maintenance password. The packaged ODBC driver is the default;
+the **Database configuration** page can change and test the saved connection.
+On the **Print label** page, **Search...** finds active products by PLU or
+description. Printing remains available while maintenance is locked. Product,
+customer, and price Save buttons require an initialized password and
+authenticated operator session. Product audit history is read-only in the
+Product area.
+
+The package includes `docs/examples/werm-59x190-test-label.docx`, an example
+Word template for nominal 59 x 190 mm stock. Review the template and stock
+before printing.
 
 Managed deployments may set the documented `WERM_*` environment variables;
 they take precedence over the screen's per-user settings and are identified on

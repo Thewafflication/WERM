@@ -1,0 +1,18 @@
+{
+  "updatedAtUtc": "2026-12-13T04:24:11Z",
+  "environment": "Windows x64 development workstation with Word 16 x64 and a DYMO LabelWriter 450 on USB002. The driver reports a 30384 PC Postage 2-Part form of 58.76 x 190.50 mm. One synthetic label was submitted; physical visual inspection is not recorded.",
+  "results": [
+    {
+      "id": "TC-0026",
+      "status": "Waived",
+      "rationale": "Continuing waiver authorized by the owner on 2026-12-12: releases may proceed without an operator-run, recorded interactive execution until this policy is changed.",
+      "evidence": "The automated authorization and data boundaries (TC-0009 to TC-0019, TC-0029, TC-0030) pass, and tools/Test-WermGui.ps1 drives the real window through the same workflow with screenshots."
+    },
+    {
+      "id": "TC-0027",
+      "status": "Waived",
+      "rationale": "The owner's continuing waiver applies to the complete TC-0027 release procedure. The one-copy test is partial evidence and does not complete the required physical inspection, two-copy verification, invalid-template rejection, or print-error cleanup checks.",
+      "evidence": "WERM submitted one synthetic label (PLU 005901) to DYMO LabelWriter 450 using the example template (SHA-256 0715a89369008437369a60ff5630884eb670e464d2fde842f15357ac05f091ae). Word exited and the template digest was unchanged; physical output was not visually inspected."
+    }
+  ]
+}

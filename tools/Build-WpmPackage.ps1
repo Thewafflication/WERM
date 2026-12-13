@@ -73,7 +73,8 @@ New-Item -ItemType Directory -Force -Path @(
     (Join-Path $payload 'database\migrations'),
     (Join-Path $payload 'drivers'),
     (Join-Path $payload 'tools'),
-    (Join-Path $payload 'docs')
+    (Join-Path $payload 'docs'),
+    (Join-Path $payload 'docs\examples')
 ) | Out-Null
 
 Copy-Item -LiteralPath (Join-Path $programDirectory 'Werm.exe') -Destination $payload
@@ -89,6 +90,8 @@ foreach ($document in 'database-installation.md', 'word-template-contract.md',
     Copy-Item -LiteralPath (Join-Path $repositoryRoot "docs\$document") `
         -Destination (Join-Path $payload 'docs')
 }
+Copy-Item -LiteralPath (Join-Path $repositoryRoot 'docs\examples\werm-59x190-test-label.docx') `
+    -Destination (Join-Path $payload 'docs\examples')
 Copy-Item -LiteralPath (Join-Path $repositoryRoot 'docs\package-readme.md') `
     -Destination (Join-Path $payload 'README.md')
 

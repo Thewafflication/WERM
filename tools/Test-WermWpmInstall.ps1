@@ -86,6 +86,7 @@ try {
         'tools\install-werm-database.wsh',
         'tools\Install-WermDatabase.ps1',
         'tools\Install-SqliteOdbcDriver.ps1',
+        'docs\examples\werm-59x190-test-label.docx',
         'README.md')
     foreach ($relativePath in $requiredFiles) {
         $installedPath = Join-Path $installDirectory $relativePath

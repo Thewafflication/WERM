@@ -1,9 +1,25 @@
-answer msgbox 1
 wait 1500
+get frmSetup visible
+get frmSetup.txtSetupDatabasePath text
+screenshot frmMain 1-first-run
+screenshot frmSetup 1-first-run
+get frmSetup.txtSetupPassword passwordchar
+click frmSetup.chkSetupShowPassword
+get frmSetup.txtSetupPassword passwordchar
+click frmSetup.chkSetupShowPassword
+get frmSetup.txtSetupPassword passwordchar
+set frmSetup.txtSetupPassword maintenance password 1
+set frmSetup.txtSetupConfirmPassword incorrect confirmation
+click frmSetup.cmdSetupFinish
+wait 200
+get frmSetup.lblSetupMessage caption
+get frmSetup visible
+set frmSetup.txtSetupConfirmPassword maintenance password 1
+click frmSetup.cmdSetupFinish
+wait 2500
 get frmMain.lblStatus caption
 get frmMain.fraMaintenance visible
-screenshot frmMain 1-first-run
-ui frmMain.tabMain select database
+click frmMain.optPageDatabase
 wait 200
 get frmMain.fraDatabase visible
 get frmMain.optDriverMode value
@@ -13,13 +29,14 @@ click frmMain.cmdTestDatabase
 wait 800
 get frmMain.lblStatus caption
 screenshot frmMain 2-database
-ui frmMain.tabMain select maintenance
+click frmMain.optPageMaintenance
 wait 200
-set frmMain.txtMaintenancePassword maintenance password 1
-set frmMain.txtConfirmPassword maintenance password 1
-click frmMain.cmdInitializePassword
-wait 2500
-get frmMain.lblStatus caption
+get frmMain.fraMaintenance visible
+get frmMain.txtMaintenancePassword passwordchar
+click frmMain.chkMaintenanceShowPassword
+get frmMain.txtMaintenancePassword passwordchar
+click frmMain.chkMaintenanceShowPassword
+get frmMain.txtMaintenancePassword passwordchar
 set frmMain.txtOperator Pat
 set frmMain.txtMaintenancePassword maintenance password 1
 click frmMain.cmdUnlock
@@ -53,7 +70,17 @@ click frmMain.cmdLock
 wait 200
 get frmMain.cmdSavePrice enabled
 get frmMain.lblStatus caption
-ui frmMain.tabMain select print
+click frmMain.optPagePrint
 wait 200
+click frmMain.cmdSearchPlu
+set frmProductSearch.txtProductSearch Ham
+click frmProductSearch.cmdSearch
+get frmProductSearch.lstProducts listcount
+screenshot frmProductSearch 5-product-search
+click frmProductSearch.cmdSelect
+get frmMain.txtPrintPlu text
+set frmMain.txtPrintCustomerId 1
+click frmMain.cmdPrintLabel
+get frmMain.lblStatus caption
 screenshot frmMain 4-print
 close frmMain

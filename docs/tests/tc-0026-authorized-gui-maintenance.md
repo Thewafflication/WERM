@@ -10,7 +10,7 @@
 **Priority:** Required release gate
 
 **Design references:** ADR-0010, ADR-0011, ADR-0013, database design, and the
-Database configuration and Maintenance tabs
+Database configuration and Maintenance pages
 
 **Technique:** State-transition, use-case, and authorization decision-table
 testing
@@ -38,11 +38,11 @@ or customer data.
 
 ## Procedure
 
-1. On the Database configuration tab, enumerate the installed ODBC choices,
+1. On the Database configuration page, enumerate the installed ODBC choices,
    select a new database path, create/validate it, save the settings, and test
    the connection. Restart WERM and confirm the selection reloads.
 2. Confirm product, customer, price, and history reads remain available while
-   locked, the three Save buttons are disabled, and the Print tab remains
+   locked, the three Save buttons are disabled, and the Print label page remains
    available.
 3. Initialize the password with matching confirmation, attempt an incorrect
    unlock, then unlock with the correct password and operator name.

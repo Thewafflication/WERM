@@ -37,6 +37,32 @@ failed:
     Rethrow connection
 End Function
 
+Public Function SearchProducts(ByVal searchText As String) As Collection
+    Dim connection As Object, rows As Object, products As Collection, product As CProduct
+    Dim normalized As String, pattern As String
+    normalized = RequiredText(searchText, "searchText")
+    pattern = "%" & normalized & "%"
+    Set products = New Collection
+    Set connection = mDatabase.OpenConnection()
+    On Error GoTo failed
+    Set rows = mDatabase.ExecuteReader(connection, _
+        "SELECT PLU, Description, IngredientsStatement, SafeHandlingRequired, IsActive FROM Product " & _
+        "WHERE IsActive = 1 AND (PLU LIKE ? OR Description LIKE ?) ORDER BY PLU LIMIT 101", pattern, pattern)
+    Do While Not rows.EOF
+        Set product = New CProduct
+        product.Init rows.Fields(0).Value, rows.Fields(1).Value, rows.Fields(2).Value, _
+            CDbl(rows.Fields(3).Value) <> 0, CDbl(rows.Fields(4).Value) <> 0
+        products.Add product
+        rows.MoveNext
+    Loop
+    rows.Close
+    mDatabase.CloseConnection connection
+    Set SearchProducts = products
+    Exit Function
+failed:
+    Rethrow connection
+End Function
+
 Public Function GetCustomer(ByVal customerId As Double) As CCustomer
     Dim connection As Object, rows As Object, customer As CCustomer
     If customerId <= 0 Then

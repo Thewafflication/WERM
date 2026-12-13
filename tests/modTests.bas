@@ -333,6 +333,8 @@ Private Sub TestBuildTarget()
     Check InStr(project, "Type=Exe" & vbCrLf) = 1, "the project is a Windows program (Type=Exe)"
     Check InStr(project, "Startup=""frmMain""") > 0, "the program starts with the main form"
     Check InStr(project, "Form=frmMain.frm") > 0, "the main form is part of the project"
+    Check InStr(project, "Form=frmSetup.frm") > 0, "the first-run setup dialog is part of the project"
+    Check InStr(project, "Form=frmProductSearch.frm") > 0, "the product search dialog is part of the project"
     wfcVersion = Environ$("WERM_TEST_WFC_VERSION")
     If Len(wfcVersion) = 0 Then
         Fail "WERM_TEST_WFC_VERSION is not set (tools\Run-WermTests.ps1 sets it)"
@@ -866,9 +868,18 @@ End Sub
 Private Sub TestLabelWorkflow()
     Dim store As CDataStore, factory As New CFakeDocFactory, workflow As New CLabelWorkflow, customerId As Double
     Dim database As CDatabase
+    Dim products As Collection, product As CProduct
     Set database = NewDatabase()
     Set store = NewStore(database)
     customerId = CreateLabelRecord(store, True, True, True)
+    Set products = store.SearchProducts("42")
+    Equal 1, products.Count, "partial PLU search result count"
+    Set product = products.Item(1)
+    Equal "0042", product.Plu, "partial PLU search preserves leading zeroes"
+    Set products = store.SearchProducts("ham")
+    Equal 1, products.Count, "description search result count"
+    Set product = products.Item(1)
+    Equal "Smoked Ham", product.Description, "description search result"
     Set factory.Document = FakeDocumentWith(RequiredFieldNames())
     workflow.Init store, factory
     workflow.PrintLabel "0042", customerId, "MARKED", "label.dotx", "Test Label Printer", 2
@@ -886,6 +897,8 @@ Private Sub TestLabelWorkflow()
     ExpectError WERM_ERR_INVALID_OPERATION, "missing price"
     On Error GoTo 0
     store.SaveProduct MakeProduct("0042", "Smoked Ham", "Pork, water, salt", True, False), "tester", "retire"
+    Set products = store.SearchProducts("ham")
+    Equal 0, products.Count, "inactive products are excluded from search"
     On Error Resume Next
     workflow.PrintLabel "0042", customerId, "MARKED", "label.dotx", "Printer", 1
     ExpectError WERM_ERR_INVALID_OPERATION, "inactive product"
