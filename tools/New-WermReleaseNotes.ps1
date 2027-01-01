@@ -29,7 +29,7 @@ $lines = @(
     '',
     '**Install**',
     '',
-    'Needs 64-bit Windows and 64-bit Microsoft Word. The package brings its own SQLite ODBC driver and registers it. From an administrator prompt:',
+    'Needs 64-bit Windows, 64-bit Microsoft Word, and the [Microsoft Visual C++ runtime (x64)](https://aka.ms/vs/17/release/vc_redist.x64.exe). Many PCs have the runtime already; without it WERM does not start. The package brings its own SQLite ODBC driver and registers it. From an administrator prompt:',
     '',
     '```powershell'
 )
@@ -76,6 +76,10 @@ if ($open.Count -gt 0) {
     }
 }
 $lines += @(
+    '',
+    "**Changed in $BaseVersion**",
+    '',
+    'WERM is built with WFC 0.9.20 (0.1.5 used 0.9.15). A run-time error that ends the program is now shown in a message box. The database and the settings are unchanged.',
     '',
     '**First start**',
     '',

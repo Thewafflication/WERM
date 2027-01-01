@@ -11,7 +11,9 @@ WERM is a Visual Basic 6 program, built into a native x64 executable with
 
 ## Install
 
-WERM needs 64-bit Windows and 64-bit Microsoft Word. Each
+WERM needs 64-bit Windows, 64-bit Microsoft Word, and the
+[Microsoft Visual C++ runtime (x64)](https://aka.ms/vs/17/release/vc_redist.x64.exe),
+which a new Windows installation does not have. Each
 [release](https://github.com/Thewafflication/WERM/releases) is a signed WPM
 package with its own SQLite ODBC driver. From an administrator prompt:
 
@@ -47,7 +49,7 @@ author label templates against
 .\tools\Build-Werm.ps1                           # out\bin\x64\Werm.exe
 .\tools\Run-WermTests.ps1 -Interpret             # the controlled tests
 .\tools\Test-WermGui.ps1                         # drives the real window
-.\tools\Build-WpmPackage.ps1 -Version 0.1.5-dev  # out\packages
+.\tools\Build-WpmPackage.ps1 -Version 0.1.6-dev  # out\packages
 ```
 
 The scripts download the pinned WFC release into `out\tools`; pass `-Wfc` to

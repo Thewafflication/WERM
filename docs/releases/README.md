@@ -22,6 +22,9 @@ results, test report, and traceability record for 30 days in its
 - [0.1.5 GitHub release](https://github.com/Thewafflication/WERM/releases/tag/v0.1.5):
   DYMO-size Word examples, generated manual results, and readiness record are
   attached
+- [0.1.6 GitHub release](https://github.com/Thewafflication/WERM/releases/tag/v0.1.6):
+  rebuilt with a newer WFC; generated manual results and readiness record are
+  attached
 
 ## Publishing a release
 

@@ -4,7 +4,7 @@ param(
     [string] $Architecture = 'x64',
 
     # The WFC release WERM is built and tested with.
-    [string] $Version = '0.9.15',
+    [string] $Version = '0.9.20',
 
     # Where the release is unpacked (default out\tools\wfc-<version>).
     [string] $Destination
@@ -20,6 +20,9 @@ $ErrorActionPreference = 'Stop'
 # SHA-256 of wfc-<arch>-<version>.zip as published in the release's
 # SHA256SUMS. Add a version here before building with it.
 $pinned = @{
+    '0.9.20' = @{
+        x64 = '3cda1d9888d8d8edf972cd78466ef3970ece63b83170c3bfe8b41afb95068b14'
+    }
     '0.9.15' = @{
         x64 = 'be483db2eb70b4f6a4fe5ac8a8cf2122609e5d1a75f5606a0c7dd68e211b62e7'
     }
